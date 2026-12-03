@@ -11,8 +11,12 @@
 <select name="visibilidade" class="in" style="width:auto;padding:6px" aria-label="Quem vê"><option value="pessoal" selected>Minha</option><option value="casal">Casal</option><option value="casa">Casa</option></select>
 <button class="btn" style="min-height:36px;padding:0 12px">Salvar</button></div></form>
 {% for n in notas %}
-<a href="/notas/{{ n.pk }}/editar/" class="card" style="gap:6px;text-decoration:none;color:inherit">
+<div class="card" style="gap:6px">
+<a href="/notas/{{ n.pk }}/editar/" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
 <div class="row"><b class="sp">{{ n.titulo }}</b>{% if n.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif n.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}</div>
-<span style="color:var(--soft)">{{ n.texto|truncatechars:140 }}</span><span class="mut">{{ n.atualizado_em|date:"d/m/Y" }}</span></a>
+<span style="color:var(--soft)">{{ n.texto|truncatechars:140 }}</span></a>
+<div class="row"><span class="mut sp">{{ n.atualizado_em|date:"d/m/Y" }}</span>
+<a class="btn btn2" href="/notas/{{ n.pk }}/editar/" style="min-height:32px;padding:0 12px">Editar</a>
+{% if n.dono_id == request.user.pk %}<form method="post" action="/notas/{{ n.pk }}/apagar/" onsubmit="return confirm('Apagar esta anotação?')">{% csrf_token %}<button class="btn btn2" style="min-height:32px;padding:0 12px">Apagar</button></form>{% endif %}</div></div>
 {% empty %}<p class="mut">Nenhuma anotação ainda.</p>{% endfor %}
 {% endblock %}

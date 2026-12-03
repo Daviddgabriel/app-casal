@@ -6,5 +6,5 @@
 {{ form.as_p }}
 <div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/notas/">Cancelar</a></div></form>
 {% if nota and nota.dono_id == request.user.pk %}
-<form method="post" action="/notas/{{ nota.pk }}/apagar/">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+<form method="post" action="/notas/{{ nota.pk }}/apagar/" onsubmit="return confirm('Apagar esta anotação?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
 {% endblock %}
