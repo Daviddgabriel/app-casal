@@ -20,6 +20,7 @@ services:
     build: .
     restart: unless-stopped
     command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000"
+    user: "1000:1000"  # arquivos criados no bind mount ficam do usuário, não do root
     env_file: .env
     volumes:
       - .:/app
@@ -32,11 +33,29 @@ services:
     build: .
     restart: unless-stopped
     command: python manage.py agendador
+    user: "1000:1000"
     env_file: .env
     volumes:
       - .:/app
     depends_on:
       db:
         condition: service_healthy
+  ts:
+    # Tailscale só do D&D, na rede PESSOAL do casal (o Tailscale do sistema segue na rede do trabalho).
+    image: tailscale/tailscale:stable
+    hostname: dd
+    restart: unless-stopped
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ts-state:/var/lib/tailscale
+      - ./tailscale:/config:ro
+    depends_on:
+      - web
 volumes:
   pgdata:
+  ts-state:
