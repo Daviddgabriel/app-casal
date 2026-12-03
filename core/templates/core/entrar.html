@@ -22,7 +22,8 @@
 {% for u in usuarios %}<button type="button" class="card" data-usuario="{{ u.username }}" style="align-items:center;font-family:inherit;cursor:pointer"><span class="av {% cycle 'd' 'e' %}" style="width:44px;height:44px;font-size:18px">{{ u.first_name|slice:":1"|upper }}</span><b>{{ u.first_name }}</b></button>{% endfor %}
 </div></div>{% endif %}
 <div><label class="lbl" for="id_username">Usuário</label><input id="id_username" name="username" class="in" autocomplete="username" autocapitalize="none" required value="{{ form.username.value|default:'' }}"></div>
-<div><label class="lbl" for="id_password">Senha</label><input id="id_password" name="password" class="in" type="password" autocomplete="current-password" required></div>
+<div><label class="lbl" for="id_password">Senha</label><div style="position:relative"><input id="id_password" name="password" class="in" type="password" autocomplete="current-password" required style="padding-right:48px">
+<button type="button" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center;border-radius:10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="risco" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
 {% for e in form.non_field_errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}
 <button class="btn">Entrar</button>
 <p class="mut" style="text-align:center;margin:0">Só abre na rede de casa ou pelo Tailscale.<br>Cada um vê só o seu e o que é do casal.</p>
@@ -35,6 +36,14 @@ document.querySelectorAll("[data-usuario]").forEach(function (b) {
     b.style.border = "2px solid var(--fg)";
     document.getElementById("id_password").focus();
   });
+});
+var vs = document.getElementById("ver-senha");
+vs.addEventListener("click", function () {
+  var c = document.getElementById("id_password"), mostrar = c.type === "password";
+  c.type = mostrar ? "text" : "password";
+  vs.setAttribute("aria-pressed", mostrar);
+  vs.setAttribute("aria-label", mostrar ? "Esconder senha" : "Mostrar senha");
+  document.getElementById("risco").style.display = mostrar ? "" : "none";
 });
 </script>
 </body>
