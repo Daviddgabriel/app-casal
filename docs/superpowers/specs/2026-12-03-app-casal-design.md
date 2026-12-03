@@ -1,6 +1,6 @@
 # App do casal — desenho (03/12/2026)
 
-Nome provisório: `app-casal` (o David e a esposa ainda vão escolher o nome).
+Nome do app: **D&D** (escolhido pelo David em 03/12). Repositório: `app-casal`.
 
 ## Por quê
 
