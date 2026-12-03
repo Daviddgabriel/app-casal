@@ -17,7 +17,7 @@ Abra http://127.0.0.1:8090 (só acessível neste computador).
 `docker compose run --rm web python manage.py test`
 
 ## Backup e restauração
-- `./scripts/backup.sh` grava `backups/app-casal-AAAA-MM-DD.dump` e guarda os 30 últimos.
+- `./scripts/backup.sh` grava `backups/app-casal-AAAA-MM-DD.dump` (banco) e `…-fotos.tar.gz` (pasta `media/`, fotos das anotações) e guarda os 30 últimos de cada. O restaurar repõe as fotos junto quando acha o `-fotos.tar.gz` do mesmo dia.
 - Antes de restaurar: `docker compose stop web worker`. Depois: `./scripts/restaurar.sh backups/arquivo.dump` (faz um backup de segurança, pede que você digite RESTAURAR e substitui os dados atuais). Depois: `docker compose start web worker`.
 - Copie a pasta `backups/` para outro lugar de vez em quando.
 

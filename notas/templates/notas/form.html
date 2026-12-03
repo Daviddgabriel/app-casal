@@ -2,8 +2,14 @@
 {% block titulo %}{% if nota %}Editar anotação{% else %}Nova anotação{% endif %} · {{ NOME_APP }}{% endblock %}
 {% block h1 %}{% if nota %}Editar anotação{% else %}Nova anotação{% endif %}{% endblock %}
 {% block conteudo %}
-<form method="post" class="card">{% csrf_token %}
+<form method="post" class="card" enctype="multipart/form-data">{% csrf_token %}
 {{ form.as_p }}
+{# o × é branco nos dois temas: fica sobre a bolinha escura em cima da foto #}
+{% if nota.fotos.all %}<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+{% for f in nota.fotos.all %}<div style="position:relative"><a href="/notas/foto/{{ f.pk }}/" target="_blank"><img src="/notas/foto/{{ f.pk }}/" alt="Foto da anotação" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block"></a>
+<button formaction="/notas/foto/{{ f.pk }}/apagar/" formnovalidate onclick="return confirm('Remover esta foto?')" aria-label="Remover foto" style="position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:white;font-size:16px;line-height:1;cursor:pointer">×</button></div>{% endfor %}
+</div>{% endif %}
+<p><label class="lbl" for="id_fotos">Adicionar fotos</label><input id="id_fotos" type="file" name="fotos" accept="image/*" multiple class="in"></p>
 <div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/notas/">Cancelar</a></div></form>
 {% if nota and nota.dono_id == request.user.pk %}
 <form method="post" action="/notas/{{ nota.pk }}/apagar/" onsubmit="return confirm('Apagar esta anotação?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}

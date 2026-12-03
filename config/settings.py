@@ -71,6 +71,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_ROOT = BASE_DIR / "media"  # fotos das anotações; servidas só pela view que confere o acesso (sem MEDIA_URL)
 WHITENOISE_USE_FINDERS = True  # dev monta .:/app por cima de qualquer collectstatic; os finders servem direto
 NOME_APP = os.environ.get("NOME_APP", "D&D")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

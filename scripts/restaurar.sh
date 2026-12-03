@@ -12,4 +12,7 @@ read -r -p 'Digite RESTAURAR para continuar: ' r
 echo "Backup de segurança antes de restaurar..."
 ./scripts/backup.sh || { echo "Backup de segurança falhou; nada foi restaurado." >&2; exit 1; }
 docker compose exec -T db sh -c 'pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <&4
+fotos="${arq%.dump}-fotos.tar.gz"
+if [ -f "$fotos" ]; then rm -rf media.antiga && { [ ! -d media ] || mv media media.antiga; } && tar -xzf "$fotos" && rm -rf media.antiga && echo "Fotos restauradas de $fotos."
+else echo "Aviso: não há $fotos; as fotos atuais foram mantidas." >&2; fi
 echo "Restaurado."

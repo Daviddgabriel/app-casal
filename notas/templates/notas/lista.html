@@ -5,16 +5,17 @@
 {% block conteudo %}
 <form method="get" class="row"><input type="hidden" name="aba" value="{{ ativa }}"><input class="in" type="search" name="q" value="{{ q }}" placeholder="Buscar" aria-label="Buscar"></form>
 {% include "core/_abas.html" %}
-<form method="post" action="/notas/nova/" class="card" style="gap:8px;border:2px solid var(--fg)">{% csrf_token %}
+<form method="post" action="/notas/nova/" class="card" enctype="multipart/form-data" style="gap:8px;border:2px solid var(--fg)">{% csrf_token %}
 <textarea class="in" name="texto" rows="2" style="border:0;padding:0;resize:none" aria-label="Nova anotação" placeholder="Nova anotação" required></textarea>
-<div class="row"><span class="mut sp">Quem vê:</span>
+<div class="row"><label class="btn btn2" style="position:relative;min-height:36px;padding:0 10px;cursor:pointer" title="Adicionar fotos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span id="qtd-fotos" style="margin-left:4px"></span><input type="file" name="fotos" accept="image/*" multiple aria-label="Adicionar fotos" style="position:absolute;width:1px;height:1px;opacity:0" onchange="document.getElementById('qtd-fotos').textContent=this.files.length||''"></label><span class="mut sp">Quem vê:</span>
 <select name="visibilidade" class="in" style="width:auto;padding:6px" aria-label="Quem vê"><option value="pessoal" selected>Minha</option><option value="casal">Casal</option><option value="casa">Casa</option></select>
 <button class="btn" style="min-height:36px;padding:0 12px">Salvar</button></div></form>
 {% for n in notas %}
 <div class="card" style="gap:6px">
 <a href="/notas/{{ n.pk }}/editar/" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
 <div class="row"><b class="sp">{{ n.titulo }}</b>{% if n.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif n.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}</div>
-<span style="color:var(--soft)">{{ n.texto|truncatechars:140 }}</span></a>
+<span style="color:var(--soft)">{{ n.texto|truncatechars:140 }}</span>{% if n.fotos.all %}
+<div style="display:flex;gap:6px">{% for f in n.fotos.all|slice:":4" %}<img src="/notas/foto/{{ f.pk }}/" alt="Foto da anotação" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:8px">{% endfor %}{% if n.fotos.all|length > 4 %}<span class="mut" style="align-self:center">+{{ n.fotos.all|length|add:"-4" }}</span>{% endif %}</div>{% endif %}</a>
 <div class="row"><span class="mut sp">{{ n.atualizado_em|date:"d/m/Y" }}</span>
 <a class="btn btn2" href="/notas/{{ n.pk }}/editar/" style="min-height:32px;padding:0 12px">Editar</a>
 {% if n.dono_id == request.user.pk %}<form method="post" action="/notas/{{ n.pk }}/apagar/" onsubmit="return confirm('Apagar esta anotação?')">{% csrf_token %}<button class="btn btn2" style="min-height:32px;padding:0 12px">Apagar</button></form>{% endif %}</div></div>
