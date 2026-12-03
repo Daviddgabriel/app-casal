@@ -1,0 +1,7 @@
+.env
+backups/
+.git
+.superpowers
+__pycache__
+staticfiles
+*.dump
