@@ -43,5 +43,5 @@ def manifest(request):
 
 
 def sw(request):
-    with open(settings.BASE_DIR / "core/static/core/sw.js") as f:
+    with open(settings.BASE_DIR / "core/static/core/sw.js", encoding="utf-8") as f:
         return HttpResponse(f.read(), content_type="application/javascript")

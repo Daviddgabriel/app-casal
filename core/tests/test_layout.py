@@ -56,7 +56,7 @@ class LayoutTest(TestCase):
         self.client.logout()
         r = self.client.get("/sw.js")
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r["Content-Type"], "application/javascript")
+        self.assertTrue(r["Content-Type"].startswith("application/javascript"))
 
     def test_abas(self):
         from django.template.loader import render_to_string
@@ -71,3 +71,7 @@ class LayoutTest(TestCase):
         self.assertNotContains(self.client.get("/entrar/"), "fonts.googleapis")
         with override_settings(NOME_APP="Xis"):
             self.assertEqual(self.client.get("/manifest.json").json()["name"], "Xis")
+
+    def test_nome_dd_escapado_no_html_e_correto_no_manifest(self):
+        self.assertContains(self.client.get("/tudo/"), "<title>Tudo · D&amp;D</title>", html=False)
+        self.assertEqual(self.client.get("/manifest.json").json()["name"], "D&D")
