@@ -1,0 +1,15 @@
+{% load formato %}
+<div class="li"{% if cp.pago_em %} style="opacity:.55"{% endif %}>
+<a class="sp" href="/contas/{{ cp.pk }}/editar/" style="text-decoration:none;color:inherit"><b>{{ cp.descricao }}</b><br>
+{% if cp.pago_em %}<span class="mut">vencia {{ cp.vencimento|date:"d/m" }}</span>
+{% elif cp.vencimento < hoje %}<span class="mut" style="color:#9E2138;font-weight:700">venceu {{ cp.vencimento|date:"d/m" }}</span>
+{% else %}<span class="mut">{{ cp.vencimento|data_curta }}</span>{% endif %}</a>
+{% if cp.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif cp.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}
+<span class="amt">{{ cp.valor|brl }}</span>
+{% if cp.pago_em %}<span class="mut" style="font-weight:700">pago {{ cp.pago_em|date:"d/m" }}</span>
+{% else %}<details><summary class="btn btn2" style="min-height:36px;padding:0 10px;font-size:13px;list-style:none;cursor:pointer">Paguei</summary>
+<form method="post" action="/contas/{{ cp.pk }}/paguei/" class="card" style="gap:8px">{% csrf_token %}
+<label class="mut">Lançar a saída em:<select name="conta" class="in"><option value="">Só marcar como pago</option>{% for c in contas %}<option value="{{ c.pk }}">{{ c.nome }}</option>{% endfor %}</select></label>
+<label class="mut">Data<input class="in" type="date" name="data" value="{{ hoje|date:'Y-m-d' }}"></label>
+<button class="btn">Confirmar</button></form></details>{% endif %}
+</div>

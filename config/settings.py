@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "notas",
     "lembretes",
     "financas",
+    "contas_pagar",
 ]
 
 MIDDLEWARE = [

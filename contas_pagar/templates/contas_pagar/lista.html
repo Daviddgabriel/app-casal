@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}Contas a pagar · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Contas a pagar{% endblock %}
+{% block sub %}<p class="sub">{{ mes }}</p>{% endblock %}
+{% block acao_topo %}<a class="btn" href="/contas/nova/" style="min-height:40px;padding:0 12px">+ Conta</a>{% endblock %}
+{% block conteudo %}
+{% include "core/_abas.html" %}
+<div class="card" style="flex-direction:row;align-items:center"><div class="sp"><span class="mut">Falta pagar em {{ mes_nome }}</span><div class="amt" style="font-size:24px">{{ falta|brl }}</div></div><div style="text-align:right"><span class="mut">Pago</span><div class="amt">{{ pago|brl }}</div></div></div>
+{% if semana %}<div class="card"><p class="ct">Esta semana</p>{% for cp in semana %}{% include "contas_pagar/_item.html" %}{% endfor %}</div>{% endif %}
+{% if adiante %}<div class="card"><p class="ct">Mais adiante</p>{% for cp in adiante %}{% include "contas_pagar/_item.html" %}{% endfor %}</div>{% endif %}
+{% if pagas %}<div class="card"><p class="ct">Pagas em {{ mes_nome }}</p>{% for cp in pagas %}{% include "contas_pagar/_item.html" %}{% endfor %}</div>{% endif %}
+{% if not semana and not adiante and not pagas %}<p class="mut">Nenhuma conta a pagar.</p>{% endif %}
+<p class="mut" style="margin:0">Todo mês: a conta volta sozinha no mês seguinte. "Paguei" pode lançar a saída numa conta.</p>
+{% endblock %}
