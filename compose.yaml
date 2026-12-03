@@ -19,7 +19,7 @@ services:
   web:
     build: .
     restart: unless-stopped
-    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 --limit-request-field_size 32768"
     user: "1000:1000"  # arquivos criados no bind mount ficam do usuário, não do root
     env_file: .env
     volumes:
