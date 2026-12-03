@@ -12,4 +12,5 @@ urlpatterns = [
     path("sw.js", sw),
     path("notas/", include("notas.urls")),
     path("lembretes/", include("lembretes.urls")),
+    path("financas/", include("financas.urls")),
 ]

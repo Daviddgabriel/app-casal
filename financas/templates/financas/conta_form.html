@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}{% if conta %}{{ conta.nome }}{% else %}Nova conta{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if conta %}{{ conta.nome }}{% else %}Nova conta{% endif %}{% endblock %}
+{% block conteudo %}
+{% for m in messages %}<p class="card neg" role="alert">{{ m }}</p>{% endfor %}
+{% if conta %}<div class="card"><span class="mut">Saldo</span><div class="amt" style="font-size:26px">{{ saldo|brl }}</div></div>{% endif %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/financas/">Cancelar</a></div></form>
+{% if conta and conta.dono_id == request.user.pk %}
+<form method="post" action="/financas/contas/{{ conta.pk }}/apagar/">{% csrf_token %}<button class="btn btn2">Apagar conta</button></form>{% endif %}
+{% if lancamentos %}<div class="card"><p class="ct">Lançamentos</p>
+{% for l in lancamentos %}<a href="/financas/lancamentos/{{ l.pk }}/editar/" class="li" style="text-decoration:none;color:#1C1B22"><span class="sp"><b>{{ l.descricao|default:l.get_tipo_display }}</b><br><span class="mut">{{ l.data|date:"d/m/Y" }}</span></span><span class="amt">{{ l.valor|brl }}</span></a>{% endfor %}</div>{% endif %}
+{% endblock %}

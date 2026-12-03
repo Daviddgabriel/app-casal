@@ -1,0 +1,11 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}Finanças · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Finanças{% endblock %}
+{% block acao_topo %}<a class="btn" href="/financas/lancar/" style="min-height:40px;padding:0 12px">+ Lançar</a>{% endblock %}
+{% block conteudo %}
+<div class="card"><p class="ct">Contas</p>
+{% for c in contas %}<a href="/financas/contas/{{ c.pk }}/" class="li" style="text-decoration:none;color:#1C1B22"><span class="sp"><b>{{ c.nome }}</b><br><span class="mut">{{ c.get_tipo_display }}</span></span>{% if c.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif c.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}<span class="amt{% if c.saldo < 0 %} neg{% endif %}">{{ c.saldo|brl }}</span></a>
+{% empty %}<p class="mut">Nenhuma conta ainda.</p>{% endfor %}</div>
+<a class="btn btn2" href="/financas/contas/nova/">+ Nova conta</a>
+{% endblock %}
