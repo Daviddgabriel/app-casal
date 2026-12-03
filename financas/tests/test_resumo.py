@@ -67,6 +67,12 @@ class Resumo(Base):
         self.assertEqual(resumo_mes(self.a, "casal", 2026, 12).saidas, D("100.00"))
         self.assertEqual(resumo_mes(self.a, "minhas", 2026, 12).saidas, D("0"))
 
+    def test_dividida_em_conta_casal_com_area_casa_so_conta_no_casal(self):
+        c = conta(self.a, visibilidade="casal")
+        dividir(lanc(c, "saida", "100", data=d(2026, 12, 2)), area="casa")
+        self.assertEqual(resumo_mes(self.a, "casal", 2026, 12).saidas, D("100.00"))
+        self.assertEqual(resumo_mes(self.a, "casa", 2026, 12).saidas, D("0"))
+
     def test_por_categoria_minhas_so_a_minha_parte(self):
         mer, laz = Categoria.objects.get_or_create(nome="Mercado")[0], Categoria.objects.get_or_create(nome="Lazer")[0]
         dividir(lanc(self.nu_a, "saida", "100", categoria=mer, data=d(2026, 12, 2)))   # 50

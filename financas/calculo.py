@@ -119,8 +119,8 @@ def resumo_mes(usuario, aba, ano, mes):
         valor = Case(When(conta__dono=usuario, then=meu_valor), default=F("divisao__parte_outro"), output_field=dec)
     else:
         contas = Conta.objects.filter(visibilidade=aba)
-        # dividida de conta pessoal (ou de outra área) conta inteira; a da própria área já entrou pela conta
-        extra = Q(divisao__area=aba) & ~Q(conta__visibilidade=aba)
+        # dividida de conta pessoal conta inteira pela área; em conta casal/casa vale só a aba da conta
+        extra = Q(divisao__area=aba, conta__visibilidade="pessoal")
         valor = F("valor")
     entradas = do_mes.filter(conta__in=contas, tipo=T.ENTRADA).aggregate(t=Sum("valor"))["t"] or Decimal("0")
     linhas = (do_mes.filter(Q(conta__in=contas, tipo=T.SAIDA) | extra)
