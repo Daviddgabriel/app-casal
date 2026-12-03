@@ -25,7 +25,7 @@ services:
     volumes:
       - .:/app
     ports:
-      - "127.0.0.1:8090:8000"
+      - "8090:8000"  # provisório: Wi-Fi de casa; voltar a 127.0.0.1 quando o túnel da Cloudflare estiver no ar
     depends_on:
       db:
         condition: service_healthy
