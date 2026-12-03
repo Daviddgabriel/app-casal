@@ -5,7 +5,7 @@
 cp .env.example .env        # preencha DJANGO_SECRET_KEY e POSTGRES_PASSWORD
 docker compose up -d --build
 docker compose exec web python manage.py criar_usuario <login> <nome>   # rode 2 vezes, um por pessoa
-docker compose run --rm web python manage.py gerar_vapid               # cole as 2 linhas no .env, com VAPID_EMAIL=mailto:seu@email
+docker compose run --rm web python manage.py gerar_vapid               # cole as 2 linhas no .env, com VAPID_EMAIL=seu@email (com ou sem mailto:)
 docker compose up -d                                                    # para ler o .env novo
 ```
 As tabelas são criadas sozinhas ao subir (`migrate` roda no início do `web`).

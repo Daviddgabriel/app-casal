@@ -88,7 +88,7 @@ def saldo_acerto(usuario):
     """Positivo = o outro deve ao usuário."""
     o = outro(usuario)
     soma = lambda qs, campo: qs.aggregate(t=Sum(campo))["t"] or Decimal("0")
-    pagou = lambda u: soma(Divisao.objects.filter(lancamento__conta__dono=u), "parte_outro")
+    pagou = lambda u: soma(Divisao.objects.filter(lancamento__conta__dono=u, lancamento__conta__visibilidade="pessoal"), "parte_outro")
     acertos = lambda de, para: soma(Acerto.objects.filter(de=de, para=para), "valor")
     return pagou(usuario) - pagou(o) - acertos(o, usuario) + acertos(usuario, o)
 
@@ -127,4 +127,4 @@ def resumo_mes(usuario, aba, ano, mes):
               .values("categoria__nome").annotate(t=Sum(valor, output_field=dec)))
     por_cat = sorted(((l["categoria__nome"] or "Sem categoria", l["t"]) for l in linhas), key=lambda x: (-x[1], x[0]))
     lista = [(c, saldo_conta(c)) for c in contas.order_by("nome")]
-    return Resumo(entradas, sum((v for _, v in por_cat), Decimal("0")), sum((s for _, s in lista), Decimal("0")), por_cat, lista)
+    return Resumo(entradas, sum((v for _, v in por_cat), Decimal("0")), sum((s for c, s in lista if c.tipo != Conta.Tipo.CARTAO), Decimal("0")), por_cat, lista)

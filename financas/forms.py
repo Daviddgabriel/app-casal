@@ -1,11 +1,13 @@
 from django import forms
 
+from core.forms import VisibilidadeMixin
+
 from core.acesso import visiveis
 from financas.calculo import dividir, metade
 from financas.models import Categoria, Conta, Divisao, Lancamento
 
 
-class ContaForm(forms.ModelForm):
+class ContaForm(VisibilidadeMixin, forms.ModelForm):
     class Meta:
         model = Conta
         fields = ["nome", "tipo", "saldo_inicial", "dia_fechamento", "dia_vencimento", "visibilidade"]
@@ -21,8 +23,8 @@ class ContaForm(forms.ModelForm):
         if self.instance.pluggy_id:  # o saldo vem do banco e é recalculado a cada importação
             self.fields["saldo_inicial"].disabled = True
             self.fields["saldo_inicial"].help_text = "O saldo segue o banco."
-        if self.instance.pk and self.instance.dono_id != usuario.pk:
-            del self.fields["visibilidade"]  # só o dono muda a visibilidade
+        if self.instance.pluggy_id or (self.instance.pk and self.instance.dono_id != usuario.pk):
+            del self.fields["visibilidade"]  # importada fica pessoal; só o dono muda a visibilidade
         else:
             self.fields["visibilidade"].required = False
 
@@ -84,6 +86,10 @@ class LancamentoForm(forms.ModelForm):
             d["conta_destino"] = None
         if d.get("tipo") != Lancamento.Tipo.SAIDA:
             d["dividir"] = False  # só saída se divide
+        c = d.get("conta")
+        if d.get("dividir") and c is not None and c.visibilidade != "pessoal":
+            self.add_error("dividir", "Só dá para dividir gasto de conta pessoal.")
+            d["dividir"] = False
         v = d.get("valor")
         if d.get("dividir") and v is not None:
             if d.get("modo") == "outro":

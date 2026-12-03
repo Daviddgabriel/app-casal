@@ -1,9 +1,11 @@
 from django import forms
 
+from core.forms import VisibilidadeMixin
+
 from contas_pagar.models import ContaPagar
 
 
-class ContaPagarForm(forms.ModelForm):
+class ContaPagarForm(VisibilidadeMixin, forms.ModelForm):
     class Meta:
         model = ContaPagar
         fields = ["descricao", "valor", "vencimento", "recorrente_mensal", "visibilidade"]

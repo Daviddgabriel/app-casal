@@ -55,7 +55,7 @@ def inicio(request):
            "mes_ant": _mes_ano(ano, mes, -1), "mes_prox": _mes_ano(ano, mes, 1), "ano": ano, "mes": mes}
     if aba != "casa":
         o = outro(request.user)
-        divididas = list(Lancamento.objects.filter(divisao__isnull=False, data__year=ano, data__month=mes)
+        divididas = list(Lancamento.objects.filter(divisao__isnull=False, conta__visibilidade="pessoal", data__year=ano, data__month=mes)
                          .select_related("conta", "categoria", "divisao").order_by("-data", "-pk"))
         pagou = {request.user.pk: Decimal("0"), o and o.pk: Decimal("0")}
         for l in divididas:
@@ -153,6 +153,9 @@ def lancamento_apagar(request, pk):
 
 def fatura(request, pk):
     c = obter_visivel(Conta.objects.filter(tipo=Conta.Tipo.CARTAO), request.user, pk=pk)
+    if not (c.dia_fechamento and c.dia_vencimento):
+        messages.error(request, "Preencha o dia de fechamento e de vencimento do cartão.")
+        return redirect(f"/financas/contas/{c.pk}/")
     ano, mes = _ano_mes(request, fatura_atual(c, timezone.localdate()))
     ini, fim = periodo_fatura(c, ano, mes)
     abas = [(a, m, a == ano and m == mes, MESES_LONGOS[m - 1].capitalize()) for a, m in (_mes_ano(ano, mes, d) for d in (-1, 0, 1))]

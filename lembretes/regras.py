@@ -30,6 +30,8 @@ def marcar_feito(lembrete, usuario):
         lembrete.concluido_em = timezone.now()
     else:
         lembrete.quando = proxima(lembrete.quando, lembrete.repeticao)
+        while lembrete.quando <= timezone.now():  # atrasado: pula as ocorrências perdidas
+            lembrete.quando = proxima(lembrete.quando, lembrete.repeticao)
         lembrete.notificado_em = None
         lembrete.partes.all().delete()
     lembrete.save()

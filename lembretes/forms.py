@@ -1,9 +1,11 @@
 from django import forms
 
+from core.forms import VisibilidadeMixin
+
 from lembretes.models import Lembrete
 
 
-class LembreteForm(forms.ModelForm):
+class LembreteForm(VisibilidadeMixin, forms.ModelForm):
     quando = forms.DateTimeField(
         label="Quando", input_formats=["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"],
         widget=forms.DateTimeInput(attrs={"type": "datetime-local", "class": "in"}, format="%Y-%m-%dT%H:%M"))

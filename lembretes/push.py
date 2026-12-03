@@ -13,6 +13,8 @@ def enviar(usuario, texto):
     if not (settings.VAPID_PRIVATE_KEY and settings.VAPID_PUBLIC_KEY):
         log.warning("Chaves VAPID ausentes: push não enviado.")
         return 0
+    v = settings.VAPID_EMAIL
+    sub = v if v.startswith(("mailto:", "https:")) else f"mailto:{v}"
     enviados = 0
     for i in InscricaoPush.objects.filter(usuario=usuario):
         try:
@@ -20,7 +22,7 @@ def enviar(usuario, texto):
                 {"endpoint": i.endpoint, "keys": {"p256dh": i.p256dh, "auth": i.auth}},
                 data=f'{{"title": "{texto}"}}',  # texto fixo e genérico; nunca o conteúdo do lembrete
                 vapid_private_key=settings.VAPID_PRIVATE_KEY,
-                vapid_claims={"sub": f"mailto:{settings.VAPID_EMAIL}"},
+                vapid_claims={"sub": sub},
                 timeout=10,
             )
             enviados += 1

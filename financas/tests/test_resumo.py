@@ -1,6 +1,8 @@
 from datetime import date
 from decimal import Decimal
 
+from django.utils import timezone
+
 from financas.calculo import dividir, metade, resumo_mes
 from financas.models import Categoria
 from financas.tests.test_divisao import Base
@@ -117,7 +119,7 @@ class Tela(Base):
 
     def test_cartao_mostra_fatura_e_link(self):
         c = conta(self.a, nome="CartaoA", visibilidade="pessoal", tipo="cartao", dia_fechamento=28, dia_vencimento=6)
-        lanc(c, "saida", "123.45", data=date.today())
+        lanc(c, "saida", "123.45", data=timezone.localdate())
         r = self.client.get("/financas/")
         self.assertContains(r, f"/financas/contas/{c.pk}/fatura/")
         self.assertContains(r, "R$ 123,45")

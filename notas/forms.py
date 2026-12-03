@@ -1,9 +1,11 @@
 from django import forms
 
+from core.forms import VisibilidadeMixin
+
 from notas.models import Nota
 
 
-class NotaForm(forms.ModelForm):
+class NotaForm(VisibilidadeMixin, forms.ModelForm):
     class Meta:
         model = Nota
         fields = ["titulo", "texto", "visibilidade"]

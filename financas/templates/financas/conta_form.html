@@ -5,7 +5,7 @@
 {% block conteudo %}
 {% for m in messages %}<p class="card neg" role="alert">{{ m }}</p>{% endfor %}
 {% if conta %}<div class="card"><span class="mut">Saldo</span><div class="amt" style="font-size:26px">{{ saldo|brl }}</div></div>{% endif %}
-{% if conta.tipo == "cartao" %}<a class="btn btn2" href="/financas/contas/{{ conta.pk }}/fatura/">Ver fatura</a>{% endif %}
+{% if conta.tipo == "cartao" and conta.dia_fechamento and conta.dia_vencimento %}<a class="btn btn2" href="/financas/contas/{{ conta.pk }}/fatura/">Ver fatura</a>{% endif %}
 <form method="post" class="card">{% csrf_token %}
 {{ form.as_p }}
 <div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/financas/">Cancelar</a></div></form>
