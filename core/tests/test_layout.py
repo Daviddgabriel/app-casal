@@ -63,3 +63,11 @@ class LayoutTest(TestCase):
         h = render_to_string("core/_abas.html", {"abas": [("todas", "Todas"), ("minhas", "Minhas")], "ativa": "minhas"})
         self.assertIn('<a href="?aba=minhas" class="on">Minhas</a>', h)
         self.assertIn('<a href="?aba=todas">Todas</a>', h)
+
+    def test_sem_terceiros_e_nome_do_settings(self):
+        from django.test import override_settings
+        self.assertNotContains(self.client.get("/tudo/"), "fonts.googleapis")
+        self.client.logout()
+        self.assertNotContains(self.client.get("/entrar/"), "fonts.googleapis")
+        with override_settings(NOME_APP="Xis"):
+            self.assertEqual(self.client.get("/manifest.json").json()["name"], "Xis")

@@ -18,6 +18,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -63,6 +64,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-NOME_APP = os.environ.get("NOME_APP", "Casa de Nós")
+STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_USE_FINDERS = True  # dev monta .:/app por cima de qualquer collectstatic; os finders servem direto
+NOME_APP = os.environ.get("NOME_APP", "[Nome do app]")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/entrar/"
