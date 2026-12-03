@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}Anotações · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Anotações{% endblock %}
+{% block conteudo %}
+<form method="get" class="row"><input type="hidden" name="aba" value="{{ ativa }}"><input class="in" type="search" name="q" value="{{ q }}" placeholder="Buscar" aria-label="Buscar"></form>
+{% include "core/_abas.html" %}
+<form method="post" action="/notas/nova/" class="card" style="gap:8px;border:2px solid #1C1B22">{% csrf_token %}
+<textarea class="in" name="texto" rows="2" style="border:0;padding:0;resize:none" aria-label="Nova anotação" placeholder="Nova anotação" required></textarea>
+<div class="row"><span class="mut sp">Quem vê:</span>
+<select name="visibilidade" class="in" style="width:auto;padding:6px" aria-label="Quem vê"><option value="pessoal" selected>Minha</option><option value="casal">Casal</option><option value="casa">Casa</option></select>
+<button class="btn" style="min-height:36px;padding:0 12px">Salvar</button></div></form>
+{% for n in notas %}
+<a href="/notas/{{ n.pk }}/editar/" class="card" style="gap:6px;text-decoration:none;color:inherit">
+<div class="row"><b class="sp">{{ n.titulo }}</b>{% if n.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif n.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}</div>
+<span style="color:#3E3B44">{{ n.texto|truncatechars:140 }}</span><span class="mut">{{ n.atualizado_em|date:"d/m/Y" }}</span></a>
+{% empty %}<p class="mut">Nenhuma anotação ainda.</p>{% endfor %}
+{% endblock %}
