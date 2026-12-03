@@ -18,7 +18,7 @@ Abra http://127.0.0.1:8090 (só acessível neste computador).
 
 ## Backup e restauração
 - `./scripts/backup.sh` grava `backups/app-casal-AAAA-MM-DD.dump` e guarda os 30 últimos.
-- `./scripts/restaurar.sh backups/arquivo.dump` pede que você digite RESTAURAR e substitui os dados atuais.
+- Antes de restaurar: `docker compose stop web worker`. Depois: `./scripts/restaurar.sh backups/arquivo.dump` (faz um backup de segurança, pede que você digite RESTAURAR e substitui os dados atuais). Depois: `docker compose start web worker`.
 - Copie a pasta `backups/` para outro lugar de vez em quando.
 
 ## Pluggy (só sandbox, sem banco real)
