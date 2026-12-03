@@ -161,3 +161,27 @@ class Formulario(Base):
         l = Lancamento.objects.get()
         self.client.post(f"/financas/lancamentos/{l.pk}/editar/", {"tipo": "saida", "valor": "87.41", "conta": self.nu_a.pk, "data": "2026-12-03", "dividir": "on", "modo": "metade", "area": "casal"})
         self.assertEqual(Divisao.objects.get().parte_outro, Decimal("43.70"))
+
+
+class MetadeZero(Base):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.a)
+
+    def dados(self, valor):
+        return {"tipo": "saida", "valor": valor, "conta": self.nu_a.pk, "data": "2026-12-03",
+                "dividir": "on", "modo": "metade", "area": "casal"}
+
+    def test_criar_com_metade_zero_da_erro_e_nao_salva(self):
+        r = self.client.post("/financas/lancar/", self.dados("0.01"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "maior que zero")
+        self.assertFalse(Lancamento.objects.exists())
+
+    def test_editar_para_metade_zero_nao_muda_nada(self):
+        l = lanc(self.nu_a, "saida", "100")
+        dividir(l)
+        r = self.client.post(f"/financas/lancamentos/{l.pk}/editar/", self.dados("0.01"))
+        self.assertEqual(r.status_code, 200)
+        l.refresh_from_db()
+        self.assertEqual((l.valor, l.divisao.parte_outro), (Decimal("100.00"), Decimal("50.00")))

@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import ProtectedError
 from django.http import Http404
 from django.utils import timezone
@@ -88,8 +89,9 @@ def _salvar_lancamento(request, lanc=None):
         obj = form.save(commit=False)
         if lanc is None:
             obj.criado_por = request.user
-        obj.save()
-        form.salvar_divisao(obj)
+        with transaction.atomic():
+            obj.save()
+            form.salvar_divisao(obj)
         return redirect("/financas/")
     return render(request, "financas/lancamento_form.html", {"nav": "financas", "form": form, "lanc": lanc})
 

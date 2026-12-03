@@ -83,10 +83,14 @@ class LancamentoForm(forms.ModelForm):
             d["conta_destino"] = None
         if d.get("tipo") != Lancamento.Tipo.SAIDA:
             d["dividir"] = False  # só saída se divide
-        if d.get("dividir") and d.get("modo") == "outro":
-            p, v = d.get("parte_outro"), d.get("valor")
-            if p is None or p <= 0 or (v is not None and p > v):
-                self.add_error("parte_outro", "Informe um valor maior que zero e até o total do gasto.")
+        v = d.get("valor")
+        if d.get("dividir") and v is not None:
+            if d.get("modo") == "outro":
+                p, campo = d.get("parte_outro"), "parte_outro"
+            else:
+                p, campo = (v / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN), None
+            if p is None or not 0 < p <= v:
+                self.add_error(campo, "A parte do outro deve ser maior que zero e até o total do gasto.")
         return d
 
     def salvar_divisao(self, lanc):
