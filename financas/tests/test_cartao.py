@@ -96,6 +96,11 @@ class FaturaView(DoisUsuarios):
         self.assertEqual(self.client.get(f"/financas/contas/{self.c.pk}/fatura/").status_code, 200)
         self.assertEqual(self.client.get(f"/financas/contas/{self.c.pk}/fatura/?ano=x&mes=13").status_code, 200)
 
+    def test_anos_extremos_nao_quebram(self):
+        self.client.force_login(self.a)
+        for q in ("ano=1&mes=1", "ano=9998&mes=12"):
+            self.assertEqual(self.client.get(f"/financas/contas/{self.c.pk}/fatura/?{q}").status_code, 200, q)
+
     def test_pagar_preenche_o_form(self):
         nu = conta(self.a, tipo="corrente", nome="Corrente")
         self.client.force_login(self.a)

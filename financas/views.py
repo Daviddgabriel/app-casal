@@ -96,7 +96,7 @@ def fatura(request, pk):
     c = obter_visivel(Conta.objects.filter(tipo=Conta.Tipo.CARTAO), request.user, pk=pk)
     try:
         ano, mes = int(request.GET["ano"]), int(request.GET["mes"])
-        if not (1 <= mes <= 12 and 1 <= ano <= 9998):
+        if not (1 <= mes <= 12 and 2 <= ano <= 9998):
             raise ValueError
     except (KeyError, ValueError):
         ano, mes = fatura_atual(c, timezone.localdate())
