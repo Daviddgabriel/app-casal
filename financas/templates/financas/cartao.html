@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}{{ conta.nome }} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{{ conta.nome }}{% endblock %}
+{% block conteudo %}
+<div class="seg">{% for a, m, on, nome in abas %}<a href="?ano={{ a }}&mes={{ m }}"{% if on %} class="on"{% endif %}>{{ nome }}{% if a != abas.1.0 %} {{ a }}{% endif %}</a>{% endfor %}</div>
+<div class="card"><span class="mut">Fatura</span><div class="amt" style="font-size:26px">{{ total|brl }}</div><span class="mut">fecha {{ fim|date:"d/m" }} · vence {{ vence|date:"d/m" }}</span></div>
+<div class="card"><p class="ct">Compras</p>
+{% for l in lancamentos %}<a href="/financas/lancamentos/{{ l.pk }}/editar/" class="li" style="text-decoration:none;color:#1C1B22"><span class="sp"><b>{{ l.descricao|default:l.get_tipo_display }}</b><br><span class="mut">{{ l.data|date:"d/m" }}{% if l.categoria %} · {{ l.categoria }}{% endif %}</span></span><span class="amt">{{ l.valor|brl }}</span></a>
+{% empty %}<p class="mut">Nenhum lançamento nesta fatura.</p>{% endfor %}</div>
+<a class="btn btn2" href="/financas/lancar/?tipo=transferencia&conta_destino={{ conta.pk }}&valor={{ total|stringformat:'.2f' }}">Pagar fatura</a>
+{% endblock %}

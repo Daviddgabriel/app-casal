@@ -1,11 +1,14 @@
 from django.contrib import messages
 from django.db.models import ProtectedError
 from django.http import Http404
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from core.templatetags.formato import MESES_LONGOS
 from core.acesso import obter_do_dono, obter_visivel, visiveis
-from financas.calculo import lancamentos_visiveis, saldo_conta
+from financas.calculo import (fatura_atual, lancamentos_visiveis, periodo_fatura, saldo_conta, total_fatura,
+                              vencimento_fatura)
 from financas.forms import ContaForm, LancamentoForm
 from financas.models import Conta, Lancamento
 
@@ -52,7 +55,8 @@ def conta_apagar(request, pk):
 
 
 def _salvar_lancamento(request, lanc=None):
-    form = LancamentoForm(request.POST or None, instance=lanc, usuario=request.user)
+    inicial = {k: v for k, v in request.GET.items() if k in ("tipo", "conta_destino", "valor")} if lanc is None else None
+    form = LancamentoForm(request.POST or None, instance=lanc, usuario=request.user, initial=inicial)
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
         if lanc is None:
@@ -81,3 +85,24 @@ def lancamento_editar(request, pk):
 def lancamento_apagar(request, pk):
     _do_usuario(request, pk).delete()
     return redirect("/financas/")
+
+
+def _mes_ano(ano, mes, delta):
+    n = ano * 12 + mes - 1 + delta
+    return n // 12, n % 12 + 1
+
+
+def fatura(request, pk):
+    c = obter_visivel(Conta.objects.filter(tipo=Conta.Tipo.CARTAO), request.user, pk=pk)
+    try:
+        ano, mes = int(request.GET["ano"]), int(request.GET["mes"])
+        if not (1 <= mes <= 12 and 1 <= ano <= 9998):
+            raise ValueError
+    except (KeyError, ValueError):
+        ano, mes = fatura_atual(c, timezone.localdate())
+    ini, fim = periodo_fatura(c, ano, mes)
+    abas = [(a, m, a == ano and m == mes, MESES_LONGOS[m - 1].capitalize()) for a, m in (_mes_ano(ano, mes, d) for d in (-1, 0, 1))]
+    return render(request, "financas/cartao.html", {
+        "nav": "financas", "conta": c, "abas": abas, "fim": fim, "vence": vencimento_fatura(c, ano, mes),
+        "total": total_fatura(c, ano, mes),
+        "lancamentos": lancamentos_visiveis(request.user).filter(conta=c, data__range=(ini, fim)).order_by("-data", "-pk")})
