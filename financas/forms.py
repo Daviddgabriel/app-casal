@@ -1,7 +1,10 @@
+from decimal import ROUND_DOWN, Decimal
+
 from django import forms
 
 from core.acesso import visiveis
-from financas.models import Categoria, Conta, Lancamento
+from financas.calculo import dividir
+from financas.models import Categoria, Conta, Divisao, Lancamento
 
 
 class ContaForm(forms.ModelForm):
@@ -39,6 +42,13 @@ class LancamentoForm(forms.ModelForm):
     categoria = forms.ModelChoiceField(Categoria.objects.all(), required=False, empty_label="Sem categoria",
                                        widget=forms.RadioSelect)
 
+    dividir = forms.BooleanField(required=False, label="Dividir com o casal")
+    modo = forms.ChoiceField(choices=[("metade", "Metade"), ("outro", "Outro valor")], initial="metade",
+                             required=False, widget=forms.RadioSelect)
+    parte_outro = forms.DecimalField(max_digits=12, decimal_places=2, required=False, label="Parte do outro (R$)",
+                                     widget=forms.NumberInput(attrs={"class": "in", "step": "0.01", "inputmode": "decimal"}))
+    area = forms.ChoiceField(choices=Divisao.Area.choices, initial="casal", required=False, widget=forms.RadioSelect)
+
     class Meta:
         model = Lancamento
         fields = ["tipo", "valor", "descricao", "conta", "conta_destino", "data", "categoria"]
@@ -55,6 +65,11 @@ class LancamentoForm(forms.ModelForm):
         self.fields["conta_destino"].queryset = contas
         self.fields["conta_destino"].required = False
         self.fields["conta_destino"].label = "Conta de destino"
+        div = getattr(self.instance, "divisao", None) if self.instance.pk else None
+        if div and not self.is_bound:
+            metade = (self.instance.valor / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+            self.initial.update(dividir=True, area=div.area, parte_outro=div.parte_outro,
+                                modo="metade" if div.parte_outro == metade else "outro")
 
     def clean(self):
         d = super().clean()
@@ -66,4 +81,18 @@ class LancamentoForm(forms.ModelForm):
                 self.add_error("conta_destino", "A conta de destino deve ser diferente da de origem.")
         else:
             d["conta_destino"] = None
+        if d.get("tipo") != Lancamento.Tipo.SAIDA:
+            d["dividir"] = False  # só saída se divide
+        if d.get("dividir") and d.get("modo") == "outro":
+            p, v = d.get("parte_outro"), d.get("valor")
+            if p is None or p <= 0 or (v is not None and p > v):
+                self.add_error("parte_outro", "Informe um valor maior que zero e até o total do gasto.")
         return d
+
+    def salvar_divisao(self, lanc):
+        """Chamar depois de lanc.save(): cria, atualiza ou remove a divisão."""
+        d = self.cleaned_data
+        if not d["dividir"]:
+            Divisao.objects.filter(lancamento=lanc).delete()
+        else:
+            dividir(lanc, d["parte_outro"] if d["modo"] == "outro" else None, d.get("area") or "casal")

@@ -26,9 +26,17 @@
 <div><label class="lbl" for="{{ form.data.id_for_label }}">Data</label>{{ form.data }}{{ form.data.errors }}</div></div>
 <div id="destino"><label class="lbl" for="{{ form.conta_destino.id_for_label }}">Conta de destino</label>{{ form.conta_destino }}{{ form.conta_destino.errors }}</div>
 <div><span class="lbl">Categoria</span><div class="chips">{% for r in form.categoria %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>{{ form.categoria.errors }}</div>
+<div class="card" id="divisao" style="border:2px solid #B8334B;gap:8px"><label class="row" style="gap:10px">{{ form.dividir }}<b class="sp">Dividir com o casal</b></label>
+<div id="divisao-det" class="rseg" role="radiogroup" aria-label="Divisão">{% for r in form.modo %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div>
+<div id="parte"><label class="lbl" for="{{ form.parte_outro.id_for_label }}">Parte do outro (R$)</label>{{ form.parte_outro }}{{ form.parte_outro.errors }}</div>
+<div class="rseg" role="radiogroup" aria-label="Área">{% for r in form.area %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div></div>
 <div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/financas/">Cancelar</a></div></form>
 {% if lanc %}<form method="post" action="/financas/lancamentos/{{ lanc.pk }}/apagar/">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
 <script>
+(function(){var dv=document.getElementById("divisao"),pt=document.getElementById("parte");
+function g(){var t=document.querySelector('input[name="tipo"]:checked'),m=document.querySelector('input[name="modo"]:checked');
+dv.hidden=!(t&&t.value==="saida");pt.hidden=!(m&&m.value==="outro")}
+document.querySelectorAll('input[name="tipo"],input[name="modo"]').forEach(function(r){r.addEventListener("change",g)});g()})();
 (function(){var d=document.getElementById("destino"),rs=document.querySelectorAll('input[name="tipo"]');
 function f(){var t=document.querySelector('input[name="tipo"]:checked');d.hidden=!(t&&t.value==="transferencia")}
 rs.forEach(function(r){r.addEventListener("change",f)});f()})();

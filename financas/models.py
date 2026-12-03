@@ -60,3 +60,22 @@ class Lancamento(models.Model):
 
     class Meta:
         ordering = ["-data", "-id"]
+
+
+class Divisao(models.Model):
+    class Area(models.TextChoices):
+        CASAL = "casal", "Casal"
+        CASA = "casa", "Casa"
+
+    lancamento = models.OneToOneField(Lancamento, on_delete=models.CASCADE, related_name="divisao")
+    # quanto cabe a quem NÃO pagou; 0 < parte_outro <= valor
+    parte_outro = models.DecimalField(max_digits=12, decimal_places=2)
+    area = models.CharField(max_length=10, choices=Area.choices, default=Area.CASAL)
+
+
+class Acerto(models.Model):
+    de = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    para = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    valor = models.DecimalField(max_digits=12, decimal_places=2)
+    data = models.DateField(default=timezone.localdate)
+    criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")

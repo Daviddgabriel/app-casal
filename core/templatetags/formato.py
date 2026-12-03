@@ -24,3 +24,10 @@ def data_curta(d):
 def data_longa(d):
     """'Quinta, 3 de dezembro'"""
     return f"{DIAS[d.weekday()].capitalize()}, {d.day} de {MESES_LONGOS[d.month - 1]}"
+
+
+@register.filter
+def nome_conta(lancamento, usuario):
+    """Nome da conta do lançamento só se ela é visível para `usuario`; senão vazio."""
+    c = lancamento.conta
+    return c.nome if c.dono_id == usuario.pk or c.visibilidade != "pessoal" else ""

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.contrib import messages
 from django.db.models import ProtectedError
 from django.http import Http404
@@ -7,18 +9,43 @@ from django.views.decorators.http import require_POST
 
 from core.templatetags.formato import MESES_LONGOS
 from core.acesso import obter_do_dono, obter_visivel, visiveis
-from financas.calculo import (fatura_atual, lancamentos_visiveis, periodo_fatura, saldo_conta, total_fatura,
+from core.usuarios import outro
+from financas.calculo import (fatura_atual, saldo_acerto, lancamentos_visiveis, periodo_fatura, saldo_conta, total_fatura,
                               vencimento_fatura)
 from financas.forms import ContaForm, LancamentoForm
-from financas.models import Conta, Lancamento
+from financas.models import Acerto, Conta, Divisao, Lancamento
 
 
 def inicio(request):
-    # Task 10 troca por o resumo do mês
+    # Task 10 troca por o resumo do mês e re-hospeda o bloco de divididas
     contas = list(visiveis(Conta.objects.all(), request.user))
     for c in contas:
         c.saldo = saldo_conta(c)
-    return render(request, "financas/contas.html", {"nav": "financas", "contas": contas})
+    hoje = timezone.localdate()
+    o = outro(request.user)
+    divididas = list(Lancamento.objects.filter(divisao__isnull=False, data__year=hoje.year, data__month=hoje.month)
+                     .select_related("conta", "categoria", "divisao").order_by("-data", "-pk"))
+    pagou = {request.user.pk: Decimal("0"), o and o.pk: Decimal("0")}
+    for l in divididas:
+        l.sua_parte = l.valor - l.divisao.parte_outro if l.conta.dono_id == request.user.pk else l.divisao.parte_outro
+        pagou[l.conta.dono_id] += l.valor
+    saldo = saldo_acerto(request.user)
+    return render(request, "financas/contas.html", {
+        "nav": "financas", "contas": contas, "divididas": divididas, "outro": o, "saldo": saldo, "abs_saldo": abs(saldo),
+        "voce_pagou": pagou[request.user.pk], "outro_pagou": pagou[o and o.pk]})
+
+
+@require_POST
+def acertar(request):
+    saldo = saldo_acerto(request.user)
+    if saldo == 0:
+        messages.info(request, "Nada a acertar: vocês estão quites.")
+    else:
+        o = outro(request.user)
+        de, para = (o, request.user) if saldo > 0 else (request.user, o)
+        Acerto.objects.create(de=de, para=para, valor=abs(saldo), criado_por=request.user)
+        messages.success(request, "Acerto registrado.")
+    return redirect("/financas/")
 
 
 def _salvar_conta(request, conta=None):
@@ -62,6 +89,7 @@ def _salvar_lancamento(request, lanc=None):
         if lanc is None:
             obj.criado_por = request.user
         obj.save()
+        form.salvar_divisao(obj)
         return redirect("/financas/")
     return render(request, "financas/lancamento_form.html", {"nav": "financas", "form": form, "lanc": lanc})
 
@@ -72,7 +100,10 @@ def lancar(request):
 
 def _do_usuario(request, pk):
     lanc = get_object_or_404(lancamentos_visiveis(request.user), pk=pk)
-    if lanc.conta_destino_id and not visiveis(Conta.objects.all(), request.user).filter(pk=lanc.conta_destino_id).exists():
+    contas = visiveis(Conta.objects.all(), request.user)
+    # editar/apagar exige ver as duas contas; o divisor da conta pessoal do outro só enxerga
+    if not contas.filter(pk=lanc.conta_id).exists() or (
+            lanc.conta_destino_id and not contas.filter(pk=lanc.conta_destino_id).exists()):
         raise Http404
     return lanc
 
