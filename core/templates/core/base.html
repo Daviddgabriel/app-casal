@@ -1,10 +1,11 @@
 {% load static %}<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="{{ tema }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block titulo %}{{ NOME_APP }}{% endblock %}</title>
-<meta name="theme-color" content="#1C1B22">
+{% if tema == "escuro" %}<meta name="theme-color" content="#121116">{% elif tema == "claro" %}<meta name="theme-color" content="#F7F6F3">{% else %}<meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">{% endif %}
 <link rel="manifest" href="/manifest.json">
 <link rel="stylesheet" href="{% static 'core/app.css' %}">
 </head>

@@ -3,17 +3,17 @@
 {% block h1 %}{% if lanc %}Editar lançamento{% else %}Novo lançamento{% endif %}{% endblock %}
 {% block conteudo %}
 <style>
-.rseg{display:flex;gap:4px;background:#ECEAE5;border-radius:12px;padding:4px}
+.rseg{display:flex;gap:4px;background:var(--seg);border-radius:12px;padding:4px}
 .rseg label{flex:1;position:relative}
 .rseg input{position:absolute;opacity:0}
-.rseg span{display:block;text-align:center;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;color:#5E5B66}
-.rseg input:checked+span{background:#fff;color:#1C1B22}
+.rseg span{display:block;text-align:center;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mut)}
+.rseg input:checked+span{background:var(--seg-on);color:var(--fg)}
 .rseg input:focus-visible+span{outline:2px solid #2F6BD8}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{position:relative}
 .chips input{position:absolute;opacity:0}
-.chips span{display:block;border:1px solid #D9D5CD;padding:8px 12px;font-size:13px;font-weight:700;border-radius:99px}
-.chips input:checked+span{background:#1C1B22;color:#fff;border-color:#1C1B22}
+.chips span{display:block;border:1px solid var(--bd2);padding:8px 12px;font-size:13px;font-weight:700;border-radius:99px}
+.chips input:checked+span{background:var(--inv);color:var(--inv-fg);border-color:var(--inv)}
 .chips input:focus-visible+span{outline:2px solid #2F6BD8}
 </style>
 <form method="post" class="card" style="gap:14px">{% csrf_token %}

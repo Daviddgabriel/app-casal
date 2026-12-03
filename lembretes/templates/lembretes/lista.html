@@ -9,7 +9,7 @@
 {% for l in itens %}<div class="li">
 {% if concluidos %}<span class="chk ok"></span>
 {% else %}<form method="post" action="/lembretes/{{ l.pk }}/feito/" style="display:flex">{% csrf_token %}<button aria-label="Marcar como feito" class="chk" style="padding:0;cursor:pointer"></button></form>{% endif %}
-<a class="sp" href="/lembretes/{{ l.pk }}/editar/" style="text-decoration:none;color:inherit"><span{% if concluidos %} style="text-decoration:line-through;color:#8A8690"{% endif %}>{{ l.titulo }}</span>
+<a class="sp" href="/lembretes/{{ l.pk }}/editar/" style="text-decoration:none;color:inherit"><span{% if concluidos %} style="text-decoration:line-through;color:var(--faint)"{% endif %}>{{ l.titulo }}</span>
 {% if l.repeticao != "nenhuma" %}<br><span class="mut">{{ l.get_repeticao_display }}</span>{% endif %}
 {% if l.precisa_dos_dois %}<br><span class="mut">precisa dos dois{% if l.status %} · {{ l.status }}{% endif %}</span>{% endif %}</a>
 <span class="amt mut">{% if titulo == "Hoje" or titulo == "Amanhã" %}{{ l.quando|time:"H:i" }}{% else %}{{ l.quando|date:"D d/m H:i" }}{% endif %}</span>

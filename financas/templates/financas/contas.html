@@ -7,11 +7,11 @@
 {% for m in messages %}<p class="card" role="status">{{ m }}</p>{% endfor %}
 <div class="seg">{% for slug, label in abas %}<a href="?aba={{ slug }}&amp;ano={{ ano }}&amp;mes={{ mes }}"{% if slug == ativa %} class="on"{% endif %}>{{ label }}</a>{% endfor %}</div>
 <div class="row" style="justify-content:center;gap:16px"><a href="?aba={{ ativa }}&amp;ano={{ mes_ant.0 }}&amp;mes={{ mes_ant.1 }}" aria-label="Mês anterior" style="padding:8px">‹</a><b>{{ mes_nome }}</b><a href="?aba={{ ativa }}&amp;ano={{ mes_prox.0 }}&amp;mes={{ mes_prox.1 }}" aria-label="Próximo mês" style="padding:8px">›</a></div>
-<div class="card" style="background:#1C1B22;color:#fff;border:0"><span style="font-size:12px;color:#C9C6CF">{{ rotulo }}</span>
+<div class="card hero"><span style="font-size:12px;color:var(--hero-mut)">{{ rotulo }}</span>
 <div class="amt" style="font-size:32px;letter-spacing:-.02em">{{ resumo.saldo_contas|brl }}</div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><span style="font-size:12px;color:#C9C6CF">Entrou no mês</span><div class="amt" style="color:#8FE0B0">+ {{ resumo.entradas|brl }}</div></div><div><span style="font-size:12px;color:#C9C6CF">Saiu no mês</span><div class="amt" style="color:#FFB3C0">− {{ resumo.saidas|brl }}</div></div></div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><span style="font-size:12px;color:var(--hero-mut)">Entrou no mês</span><div class="amt" style="color:#8FE0B0">+ {{ resumo.entradas|brl }}</div></div><div><span style="font-size:12px;color:var(--hero-mut)">Saiu no mês</span><div class="amt" style="color:var(--hero-neg)">− {{ resumo.saidas|brl }}</div></div></div></div>
 <div class="card"><p class="ct">Contas</p>
-{% for l in linhas %}{% with c=l.conta %}<a href="{% if l.vence %}/financas/contas/{{ c.pk }}/fatura/{% else %}/financas/contas/{{ c.pk }}/{% endif %}" class="li" style="text-decoration:none;color:#1C1B22"><span class="sp"><b>{{ c.nome }}</b><br><span class="mut">{% if l.vence %}fatura aberta · vence {{ l.vence|date:"d/m" }}{% else %}{{ c.get_tipo_display }}{% endif %}</span></span>{% if c.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif c.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}<span class="amt{% if l.vence or l.valor < 0 %} neg{% endif %}">{{ l.valor|brl }}</span></a>{% endwith %}
+{% for l in linhas %}{% with c=l.conta %}<a href="{% if l.vence %}/financas/contas/{{ c.pk }}/fatura/{% else %}/financas/contas/{{ c.pk }}/{% endif %}" class="li" style="text-decoration:none;color:inherit"><span class="sp"><b>{{ c.nome }}</b><br><span class="mut">{% if l.vence %}fatura aberta · vence {{ l.vence|date:"d/m" }}{% else %}{{ c.get_tipo_display }}{% endif %}</span></span>{% if c.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif c.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}<span class="amt{% if l.vence or l.valor < 0 %} neg{% endif %}">{{ l.valor|brl }}</span></a>{% endwith %}
 {% empty %}<p class="mut">Nenhuma conta aqui ainda.</p>{% endfor %}</div>
 {% if ativa != "casa" %}
 <div class="card" style="border:2px solid #B8334B"><p class="ct">Divididas com o casal <span class="mut">{{ mes_nome }}</span></p>
@@ -19,7 +19,7 @@
 {% empty %}<p class="mut">Nenhum gasto dividido neste mês.</p>{% endfor %}
 <div class="li"><span class="sp">Você pagou</span><span class="amt">{{ voce_pagou|brl }}</span></div>
 <div class="li"><span class="sp">{{ outro.first_name }} pagou</span><span class="amt">{{ outro_pagou|brl }}</span></div>
-<div class="row" style="background:#FBE3E6;border-radius:12px;padding:10px 12px"><span class="sp"><b>{% if saldo > 0 %}{{ outro.first_name }} te deve {{ abs_saldo|brl }}{% elif saldo < 0 %}Você deve {{ abs_saldo|brl }} a {{ outro.first_name }}{% else %}Tudo acertado{% endif %}</b></span>
+<div class="row" style="background:var(--warn-bg);border-radius:12px;padding:10px 12px"><span class="sp"><b>{% if saldo > 0 %}{{ outro.first_name }} te deve {{ abs_saldo|brl }}{% elif saldo < 0 %}Você deve {{ abs_saldo|brl }} a {{ outro.first_name }}{% else %}Tudo acertado{% endif %}</b></span>
 {% if saldo != 0 %}<form method="post" action="/financas/acertar/">{% csrf_token %}<button class="btn" style="min-height:36px;padding:0 12px">Acertar</button></form>{% endif %}</div></div>
 {% endif %}
 <div class="card"><p class="ct">Para onde foi{% if ativa == "minhas" %} <span class="mut">conta só a sua parte</span>{% endif %}</p>

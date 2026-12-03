@@ -1,19 +1,19 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 import json
 import re
 from urllib.parse import urlsplit
 from datetime import timedelta
 
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 
 from contas_pagar.regras import vencendo
 from core.acesso import visiveis
-from core.models import InscricaoPush
+from core.models import InscricaoPush, Preferencia
 from core.templatetags.formato import data_longa
 from financas.calculo import resumo_mes
 from lembretes.models import Lembrete
@@ -93,6 +93,15 @@ def push_remover(request):
 
 def tudo(request):
     return render(request, "core/tudo.html", {"nav": "tudo"})
+
+
+@require_POST
+def tema(request):
+    t = request.POST.get("tema")
+    if t not in dict(Preferencia.TEMAS):
+        return HttpResponseBadRequest("tema inválido")
+    Preferencia.objects.update_or_create(usuario=request.user, defaults={"tema": t})
+    return redirect("tudo")
 
 
 def manifest(request):

@@ -2,7 +2,7 @@
 <div class="li"{% if cp.pago_em %} style="opacity:.55"{% endif %}>
 <a class="sp" href="/contas/{{ cp.pk }}/editar/" style="text-decoration:none;color:inherit"><b>{{ cp.descricao }}</b><br>
 {% if cp.pago_em %}<span class="mut">vencia {{ cp.vencimento|date:"d/m" }}</span>
-{% elif cp.vencimento < hoje %}<span class="mut" style="color:#9E2138;font-weight:700">venceu {{ cp.vencimento|date:"d/m" }}</span>
+{% elif cp.vencimento < hoje %}<span class="mut neg" style="font-weight:700">venceu {{ cp.vencimento|date:"d/m" }}</span>
 {% else %}<span class="mut">{{ cp.vencimento|data_curta }}</span>{% endif %}</a>
 {% if cp.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif cp.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}
 <span class="amt">{{ cp.valor|brl }}</span>

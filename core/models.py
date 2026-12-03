@@ -23,3 +23,9 @@ class InscricaoPush(models.Model):
     endpoint = models.TextField(unique=True)
     p256dh = models.CharField(max_length=200)
     auth = models.CharField(max_length=100)
+
+
+class Preferencia(models.Model):
+    TEMAS = [("auto", "Automático"), ("claro", "Claro"), ("escuro", "Escuro")]
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferencia")
+    tema = models.CharField(max_length=10, choices=TEMAS, default="auto")
