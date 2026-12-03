@@ -71,11 +71,17 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+AUTH_PASSWORD_VALIDATORS = [  # valem na troca de senha (tela e changepassword)
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
 MEDIA_ROOT = BASE_DIR / "media"  # fotos das anotações; servidas só pela view que confere o acesso (sem MEDIA_URL)
 WHITENOISE_USE_FINDERS = True  # dev monta .:/app por cima de qualquer collectstatic; os finders servem direto
 NOME_APP = os.environ.get("NOME_APP", "D&D")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/entrar/"
+LOGIN_REDIRECT_URL = "/"
 VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
 VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
 VAPID_EMAIL = os.environ.get("VAPID_EMAIL", "")

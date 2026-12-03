@@ -30,3 +30,4 @@ class Preferencia(models.Model):
     usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferencia")
     tema = models.CharField(max_length=10, choices=TEMAS, default="auto")
     foto = models.ImageField(upload_to="perfil/", blank=True)
+    trocar_senha = models.BooleanField(default=False)  # senha provisória: pede troca no próximo acesso

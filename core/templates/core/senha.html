@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block titulo %}Trocar senha · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Trocar senha{% endblock %}
+{% block sub %}{% if request.user.preferencia.trocar_senha %}<p class="sub">Sua senha é provisória. Escolha uma nova para continuar.</p>{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card" style="gap:14px">{% csrf_token %}
+{% for e in form.non_field_errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}
+{% for campo in form %}<div><label class="lbl" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+<input id="{{ campo.id_for_label }}" name="{{ campo.html_name }}" type="password" class="in" required autocomplete="{% if forloop.first %}current-password{% else %}new-password{% endif %}">
+{% for e in campo.errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}</div>{% endfor %}
+<p class="mut" style="margin:0">Pelo menos 8 caracteres, sem ser só números nem uma senha comum.</p>
+<button class="btn">Salvar nova senha</button>
+</form>
+<form method="post" action="/sair/" style="margin:0">{% csrf_token %}<button class="btn btn2">Sair</button></form>
+{% endblock %}

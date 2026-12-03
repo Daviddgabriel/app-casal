@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import LoginView, PasswordChangeView
 from django import forms
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 import json
@@ -154,3 +154,13 @@ def foto_perfil(request, pk):
     r = FileResponse(pref.foto.open("rb"), content_type="image/jpeg")
     r["Cache-Control"] = "private, max-age=31536000, immutable"  # a URL muda (?v=) quando a foto muda
     return r
+
+
+class TrocarSenha(PasswordChangeView):
+    template_name = "core/senha.html"
+    success_url = "/"
+
+    def form_valid(self, form):
+        r = super().form_valid(form)
+        Preferencia.objects.filter(usuario=self.request.user).update(trocar_senha=False)
+        return r
