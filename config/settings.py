@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "notas",
+    "lembretes",
 ]
 
 MIDDLEWARE = [

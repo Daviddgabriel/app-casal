@@ -11,4 +11,5 @@ urlpatterns = [
     path("manifest.json", manifest),
     path("sw.js", sw),
     path("notas/", include("notas.urls")),
+    path("lembretes/", include("lembretes.urls")),
 ]

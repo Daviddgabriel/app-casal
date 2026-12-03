@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if lembrete %}Editar lembrete{% else %}Novo lembrete{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if lembrete %}Editar lembrete{% else %}Novo lembrete{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/lembretes/">Cancelar</a></div></form>
+{% if lembrete and lembrete.dono_id == request.user.pk %}
+<form method="post" action="/lembretes/{{ lembrete.pk }}/apagar/">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}
