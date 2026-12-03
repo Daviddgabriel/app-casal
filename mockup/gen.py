@@ -160,6 +160,7 @@ S["Menu"] = ("Tudo", top("Tudo", "Cada área no seu lugar") + f"""
 {grp("Casal · nós dois","c",[("Metas","Metas"),("Finanças","Financas"),("Investimentos","Investimentos"),("Projetos","Projetos"),("Futuro","Futuro"),("Contas a pagar","ContasPagar"),("Fitness a dois","Fitness")])}
 {grp("Casa · nós dois","k",[("Contas da casa","ContasPagar"),("Anotações","Anotacoes"),("Lembretes","Lembretes")])}
 {grp("Para decidir juntos","j",[("Desejos e hobbies","Desejos"),("Viagens","Viagens")])}
+<div class="card" style="gap:8px"><b>Tema</b>{seg(["Automático","Claro","Escuro"],"Automático")}<span class="mut">Automático segue o tema do aparelho. Cada um escolhe o seu.</span></div>
 <p class="mut" style="margin:0">Último backup: hoje, 03:00 · <a href="Main.dc.html">Sair</a></p>
 </div>""", "Menu")
 
@@ -445,10 +446,55 @@ S["ViagemDetalhe"] = ("Chapada dos Veadeiros", f'<div class="top"><a class="back
 <div class="card" style="flex-direction:row;align-items:center"><span class="sp"><b>Os dois querem</b><br><span class="mut">David ✓ · Esposa ✓</span></span><a class="btn" href="#">Decidir: vamos</a></div>
 </div>""", "")
 
+DARK = [
+ (".s{width:390px;height:844px;background:#F7F6F3", ".s{width:390px;height:844px;background:#121116"),
+ ("color:#1C1B22;display:flex;flex-direction:column;overflow:hidden", "color:#ECEAF2;display:flex;flex-direction:column;overflow:hidden"),
+ (".card{background:#fff;border-radius:16px;padding:14px;border:1px solid #E7E4DE", ".card{background:#1E1D24;border-radius:16px;padding:14px;border:1px solid #2E2C35"),
+ (".sub{font-size:13px;color:#5E5B66", ".sub{font-size:13px;color:#A7A3AF"),
+ (".mut{color:#5E5B66", ".mut{color:#A7A3AF"),
+ (".p{background:#E3ECFB;color:#1F4FA8}.c{background:#FBE3E6;color:#9E2138}.k{background:#FBF0D9;color:#6E4A00}.j{background:#ECE7F8;color:#4B3596}", ".p{background:#1D2C4A;color:#A9C4F7}.c{background:#3D1C25;color:#F5AEBD}.k{background:#3A2F14;color:#EBC873}.j{background:#2A2444;color:#C4B4F3}"),
+ (".seg{display:flex;background:#ECEAE5", ".seg{display:flex;background:#2A2830"),
+ (".seg a{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;color:#5E5B66", ".seg a{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-size:13px;font-weight:700;color:#A7A3AF"),
+ (".seg a.on{background:#fff;color:#1C1B22}", ".seg a.on{background:#3B3944;color:#ECEAF2}"),
+ (".nav{display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1px solid #E7E4DE", ".nav{display:flex;justify-content:space-around;align-items:center;background:#1A1920;border-top:1px solid #2E2C35"),
+ (".nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#5E5B66", ".nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#A7A3AF"),
+ (".nav a.on{color:#1C1B22}", ".nav a.on{color:#ECEAF2}"),
+ (".fab{width:50px;height:50px;border-radius:50%;background:#1C1B22;color:#fff", ".fab{width:50px;height:50px;border-radius:50%;background:#ECEAF2;color:#121116"),
+ (".li+.li{border-top:1px solid #F0EEE9", ".li+.li{border-top:1px solid #2E2C35"),
+ (".bar{height:8px;background:#ECEAE5", ".bar{height:8px;background:#2E2C35"),
+ (".btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:#1C1B22;color:#fff", ".btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:#ECEAF2;color:#121116"),
+ (".btn2{background:#fff;color:#1C1B22;border:1px solid #D9D5CD}", ".btn2{background:#1E1D24;color:#ECEAF2;border:1px solid #45424D}"),
+ (".chk{width:22px;height:22px;border-radius:50%;border:2px solid #B9B5AD;flex:none;background:#fff}", ".chk{width:22px;height:22px;border-radius:50%;border:2px solid #6A6673;flex:none;background:#1E1D24}"),
+ (".chk.ok{background:#1C1B22;border-color:#1C1B22}", ".chk.ok{background:#ECEAF2;border-color:#ECEAF2}"),
+ (".in{width:100%;box-sizing:border-box;font:16px Manrope,system-ui,sans-serif;padding:12px;border:1px solid #D9D5CD;border-radius:12px;background:#fff;color:#1C1B22}", ".in{width:100%;box-sizing:border-box;font:16px Manrope,system-ui,sans-serif;padding:12px;border:1px solid #45424D;border-radius:12px;background:#1E1D24;color:#ECEAF2}"),
+ (".lbl{font-size:12px;font-weight:700;color:#5E5B66", ".lbl{font-size:12px;font-weight:700;color:#A7A3AF"),
+ (".back{font-size:13px;font-weight:700;text-decoration:none;color:#5E5B66}", ".back{font-size:13px;font-weight:700;text-decoration:none;color:#A7A3AF}"),
+ (".pos{color:#1E7A46}.neg{color:#9E2138}", ".pos{color:#74D69C}.neg{color:#F5AEBD}"),
+ ("a{color:#1F4FA8}", "a{color:#A9C4F7}"),
+ ('class="card" style="background:#1C1B22;color:#fff;border:0"', 'class="card" style="background:#2B2933;color:#ECEAF2;border:1px solid #3B3944"'),
+ ("text-decoration:none;color:#1C1B22", "text-decoration:none;color:#ECEAF2"),
+ ('fill="#1C1B22"', 'fill="#ECEAF2"'),
+ ('stroke="#ECEAE5"', 'stroke="#2E2C35"'),
+ ("background:#ECEAE5;color:#3E3B44", "background:#2E2C35;color:#D3D0DA"),
+ ("color:#3E3B44", "color:#D3D0DA"),
+ ("background:#FBE3E6;border-radius:12px", "background:#3D1C25;border-radius:12px"),
+ ("color:#6B1A2A", "color:#F5AEBD"),
+ ("color:#8A8690", "color:#8F8B98"),
+ ("background:#E2F3E8;color:#1E5C37", "background:#173324;color:#8FE0B0"),
+ ("background:#1C1B22;color:#fff;border-color:#1C1B22", "background:#ECEAF2;color:#121116;border-color:#ECEAF2"),
+ ("linear-gradient(90deg,#1C1B22 50%,#fff 50%);border-color:#1C1B22", "linear-gradient(90deg,#ECEAF2 50%,#1E1D24 50%);border-color:#ECEAF2"),
+ ("color:#1C1B22", "color:#ECEAF2"),
+]
+def escuro(html):
+    for a, b in DARK:
+        html = html.replace(a, b)
+    return html
+
 ROWS = [
  ("f1", "Fase 1 · parar de usar os outros apps", ["Main","Inicio","Menu","Anotacoes","Lembretes","Financas","Cartao","Lancamento","ContasPagar"]),
  ("f2", "Fase 2 · planejar", ["Metas","Projetos","Futuro","Investimentos","Agenda"]),
  ("f3", "Fase 3 · o resto da vida", ["Estudos","Fitness","Desejos","Viagens","ViagemDetalhe"]),
+ ("f4", "Tema escuro", ["InicioEscuro","FinancasEscuro","LembretesEscuro","MenuEscuro","LancamentoEscuro"]),
 ]
 
 boards, order, notes = {}, [], {}
@@ -457,10 +503,14 @@ for nid, label, names in ROWS:
     notes[nid] = {"x": 0, "y": y - 300, "text": label, "kind": "title1", "maxW": 9 * 470 - 80}
     for i, n in enumerate(names):
         path = f"{n}.dc.html"
-        boards[path] = {"x": i * 470, "y": y, "w": 390, "h": 844, "title": S[n][0]}
+        boards[path] = {"x": i * 470, "y": y, "w": 390, "h": 844, "title": S[n[:-6] if n.endswith("Escuro") else n][0] + (" (escuro)" if n.endswith("Escuro") else "")}
         order.append(path)
+        base = n[:-len("Escuro")] if n.endswith("Escuro") else n
+        html = page(S[base][0], S[base][1], S[base][2])
+        if n.endswith("Escuro"):
+            html = escuro(html)
         with open(os.path.join(P, path), "w") as f:
-            f.write(page(S[n][0], S[n][1], S[n][2]))
+            f.write(html)
     y += 844 + 120 + 300
 
 idx = {"v": 3, "createdOnFiles": {"v": 1, "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")},
