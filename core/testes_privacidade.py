@@ -2,7 +2,7 @@
 
     class NotaPrivacidade(PrivacidadeMixin, TestCase):
         url_lista = "/notas/"
-        def criar(self, dono, visibilidade): return Nota.objects.create(dono=dono, visibilidade=visibilidade, texto="segredo-xyz")
+        def criar(self, dono, visibilidade): return Nota.objects.create(dono=dono, visibilidade=visibilidade, texto=f"segredo-{visibilidade}")
         def urls_do_objeto(self, obj): return [("get", f"/notas/{obj.pk}/"), ("post", f"/notas/{obj.pk}/apagar/")]
         def texto(self, obj): return obj.texto
         def url_apagar(self, obj): return f"/notas/{obj.pk}/apagar/"
@@ -35,6 +35,7 @@ class PrivacidadeMixin:
             obj = self.criar(self.a, vis)
             self.client.force_login(self.b)
             self.assertContains(self.client.get(self.url_lista), self.texto(obj))
+            obj.delete()  # cada visibilidade é testada sozinha, sem herdar a lista da anterior
 
     def test_so_o_dono_apaga(self):
         obj = self.criar(self.a, "casal")
