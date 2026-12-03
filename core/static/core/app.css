@@ -47,3 +47,4 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 button.card.on{border:2px solid var(--fg)}
 .hero{background:var(--hero-bg);color:var(--hero-fg);border:1px solid var(--hero-bd)}
 [hidden]{display:none!important}
+.errorlist{color:var(--neg);font-size:13px;font-weight:700;margin:0;padding:0;list-style:none}

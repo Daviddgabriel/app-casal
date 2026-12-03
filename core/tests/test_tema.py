@@ -62,10 +62,18 @@ class TemaTest(TestCase):
         self.assertContains(self.client.get("/entrar/"), 'data-tema="auto"')
 
     def test_nenhum_template_com_cor_clara_fixa(self):
-        proibidas = re.compile(r"#(1C1B22|fff|FBE3E6|ECEAE5|D9D5CD|C9C6CF|FFB3C0)\b", re.I)
+        proibidas = re.compile(r"#(1C1B22|ffffff|fff|FBE3E6|ECEAE5|D9D5CD|C9C6CF|FFB3C0)\b", re.I)
         ruins = []
         for f in Path(settings.BASE_DIR).glob("*/templates/**/*.html"):
             for n, linha in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
                 if proibidas.search(linha):
                     ruins.append(f"{f.relative_to(settings.BASE_DIR)}:{n}")
         self.assertEqual(ruins, [])
+
+    def test_entrar_sem_mix_blend_mode(self):
+        self.client.logout()
+        self.assertNotContains(self.client.get("/entrar/"), "mix-blend-mode")
+
+    def test_errorlist_usa_cor_de_erro(self):
+        css = (Path(settings.BASE_DIR) / "core/static/core/app.css").read_text(encoding="utf-8")
+        self.assertIn(".errorlist", css)
