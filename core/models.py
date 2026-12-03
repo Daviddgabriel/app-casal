@@ -16,3 +16,10 @@ class Conteudo(models.Model):
 
     class Meta:
         abstract = True
+
+
+class InscricaoPush(models.Model):
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    endpoint = models.TextField(unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)

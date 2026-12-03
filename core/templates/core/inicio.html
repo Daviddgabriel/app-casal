@@ -1,6 +1,30 @@
 {% extends "core/base.html" %}
+{% load formato %}
 {% block titulo %}Início · {{ NOME_APP }}{% endblock %}
 {% block h1 %}{{ saudacao }}{% endblock %}
 {% block sub %}<p class="sub">{{ hoje }}</p>{% endblock %}
 {% block acao_topo %}<span class="av d" style="width:36px;height:36px;font-size:15px">{{ request.user.first_name|slice:":1"|upper }}</span>{% endblock %}
-{% block conteudo %}{% endblock %}
+{% block conteudo %}
+<button id="ativar-avisos" class="btn" hidden data-chave="{{ vapid_public }}">Ativar avisos neste aparelho</button>
+<form method="post" action="/notas/nova/" class="card" style="flex-direction:row;align-items:center;padding:10px 14px">{% csrf_token %}
+<input class="in sp" name="texto" required placeholder="Anotar algo rápido…" aria-label="Anotar algo rápido" style="border:0;padding:0">
+<button class="btn" style="min-height:36px;padding:0 12px">Anotar</button></form>
+<div class="card"><p class="ct">Hoje <a href="/lembretes/" class="mut">ver tudo</a></p>
+{% for l in lembretes %}<div class="li">
+<form method="post" action="/lembretes/{{ l.pk }}/feito/" style="display:flex">{% csrf_token %}<button aria-label="Marcar como feito" class="chk" style="padding:0;cursor:pointer"></button></form>
+<a class="sp" href="/lembretes/{{ l.pk }}/editar/" style="text-decoration:none;color:inherit">{{ l.titulo }}</a>
+<span class="amt mut">{{ l.quando|time:"H:i" }}</span>
+{% if l.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif l.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}
+</div>{% empty %}<p class="mut" style="margin:0">Nada para hoje.</p>{% endfor %}</div>
+<div class="card"><p class="ct">Vencendo <a href="/contas/" class="mut">contas a pagar</a></p>
+{% for c in contas %}<a class="li" href="/contas/" style="text-decoration:none;color:inherit"><span class="sp"><b>{{ c.descricao }}</b><br><span class="mut">{{ c.vencimento|data_curta }}</span></span>
+{% if c.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif c.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}
+<span class="amt">{{ c.valor|brl }}</span></a>{% empty %}<p class="mut" style="margin:0">Nenhuma conta vencendo.</p>{% endfor %}</div>
+<div class="card"><p class="ct">{{ mes }} até agora <a href="/financas/" class="mut">finanças</a></p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div><span class="mut">Minhas contas</span><div class="amt" style="font-size:20px">{{ minhas.saldo|brl }}</div>
+<div class="bar"><i style="width:{{ minhas.barra }}%;background:#2F6BD8"></i></div><span class="mut">{% if minhas.pct is None %}sem entradas no mês{% else %}gastei {{ minhas.pct }}% da entrada{% endif %}</span></div>
+<div><span class="mut">Do casal</span><div class="amt" style="font-size:20px">{{ casal.saldo|brl }}</div>
+<div class="bar"><i style="width:{{ casal.barra }}%;background:#B8334B"></i></div><span class="mut">{% if casal.pct is None %}sem entradas no mês{% else %}gastamos {{ casal.pct }}%{% endif %}</span></div>
+</div></div>
+{% endblock %}

@@ -41,3 +41,4 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .off{opacity:.5;cursor:default}
 .err{color:#9E2138;font-size:13px;font-weight:700;margin:0}
 button.card.on{border:2px solid #1C1B22}
+[hidden]{display:none!important}

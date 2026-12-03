@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import include, path
 
-from core.views import Entrar, inicio, manifest, sw, tudo
+from core.views import Entrar, inicio, manifest, push_inscrever, push_remover, sw, tudo
 
 urlpatterns = [
     path("", inicio, name="inicio"),
@@ -10,6 +10,8 @@ urlpatterns = [
     path("sair/", LogoutView.as_view(next_page="/entrar/"), name="sair"),
     path("manifest.json", manifest),
     path("sw.js", sw),
+    path("push/inscrever/", push_inscrever),
+    path("push/remover/", push_remover),
     path("notas/", include("notas.urls")),
     path("lembretes/", include("lembretes.urls")),
     path("financas/", include("financas.urls")),

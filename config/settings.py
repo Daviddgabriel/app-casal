@@ -73,3 +73,6 @@ WHITENOISE_USE_FINDERS = True  # dev monta .:/app por cima de qualquer collectst
 NOME_APP = os.environ.get("NOME_APP", "D&D")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/entrar/"
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
+VAPID_EMAIL = os.environ.get("VAPID_EMAIL", "")

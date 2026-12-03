@@ -28,5 +28,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  worker:
+    build: .
+    restart: unless-stopped
+    command: python manage.py agendador
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   pgdata:
