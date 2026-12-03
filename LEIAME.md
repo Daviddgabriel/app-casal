@@ -1,0 +1,33 @@
+# D&D — app do casal
+
+## Primeira vez
+```
+cp .env.example .env        # preencha DJANGO_SECRET_KEY e POSTGRES_PASSWORD
+docker compose up -d --build
+docker compose exec web python manage.py criar_usuario <login> <nome>   # rode 2 vezes, um por pessoa
+docker compose run --rm web python manage.py gerar_vapid               # cole as 2 linhas no .env, com VAPID_EMAIL=mailto:seu@email
+docker compose up -d                                                    # para ler o .env novo
+```
+As tabelas são criadas sozinhas ao subir (`migrate` roda no início do `web`).
+
+## Dia a dia
+Abra http://127.0.0.1:8090 (só acessível neste computador).
+
+## Testes
+`docker compose run --rm web python manage.py test`
+
+## Backup e restauração
+- `./scripts/backup.sh` grava `backups/app-casal-AAAA-MM-DD.dump` e guarda os 30 últimos.
+- `./scripts/restaurar.sh backups/arquivo.dump` pede que você digite RESTAURAR e substitui os dados atuais.
+- Copie a pasta `backups/` para outro lugar de vez em quando.
+
+## Pluggy (só sandbox, sem banco real)
+1. Conta em dashboard.pluggy.ai, crie uma Application e copie Client ID e Client Secret para `PLUGGY_CLIENT_ID` / `PLUGGY_CLIENT_SECRET` no `.env`; `docker compose up -d`.
+2. Applications > app > Demo > Connect Account > conector Sandbox. Copie o id do item em Connected Items.
+3. Em /financas/conexoes/ cole o id e clique Adicionar (já sincroniza), ou `docker compose run --rm web python manage.py sincronizar_pluggy`.
+4. Confira contas e lançamentos em Finanças; no cartão, o sinal e as categorias.
+
+## Pendências para o David
+- **Push no navegador:** em Início, clique "Ativar avisos neste aparelho"; crie um lembrete para daqui a 2 minutos; a notificação deve mostrar só o texto genérico ("Você tem um lembrete"). Depois entre como a outra pessoa no mesmo navegador e confirme que o aparelho passa a receber os avisos dela.
+- **Sandbox da Pluggy:** conferir o nome da categoria "Credit card payment" via `GET /categories` e o sinal dos valores em contas BANK.
+- Quem abrir o painel da Pluggy vê as conexões das duas pessoas.
