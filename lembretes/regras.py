@@ -8,6 +8,7 @@ from lembretes.models import ParteConcluida
 
 
 def proxima(quando, repeticao):
+    quando = timezone.localtime(quando)  # dia/mês pelo relógio de São Paulo, não pelo UTC do banco
     if repeticao == "diaria":
         return quando + timedelta(days=1)
     if repeticao == "semanal":

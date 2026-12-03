@@ -2,6 +2,8 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
+from unittest import mock
+
 from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 
@@ -56,6 +58,25 @@ class Regras(TestCase):
         marcar_feito(l, self.a)
         self.assertEqual((l.quando, l.concluido_em), (dt(2026, 12, 10, 7), None))
 
+    def test_mesmo_usuario_duas_vezes_nao_conclui(self):
+        l = self.criar(self.a, "casa", precisa_dos_dois=True)
+        marcar_feito(l, self.a)
+        marcar_feito(l, self.a)
+        self.assertIsNone(l.concluido_em)
+
+    def test_mensal_noite_em_sp_apos_reload_usa_dia_local(self):
+        # 30/01 22:00 SP = 31/01 01:00 UTC; mensal de 30/01 deve dar 28/02 22:00 SP
+        l = self.criar(self.a, "pessoal", repeticao="mensal", quando=dt(2027, 1, 30, 22))
+        l.refresh_from_db()
+        marcar_feito(l, self.a)
+        self.assertEqual(l.quando.astimezone(SP), dt(2027, 2, 28, 22))
+
+    def test_mensal_dia_31_noite_apos_reload(self):
+        l = self.criar(self.a, "pessoal", repeticao="mensal", quando=dt(2027, 1, 31, 22))
+        l.refresh_from_db()
+        marcar_feito(l, self.a)
+        self.assertEqual(l.quando.astimezone(SP), dt(2027, 2, 28, 22))
+
     def test_repeticao_com_dois_zera_partes_e_notificado(self):
         l = self.criar(self.a, "casa", precisa_dos_dois=True, repeticao="diaria", notificado_em=timezone.now())
         marcar_feito(l, self.a)
@@ -97,16 +118,16 @@ class LembretePrivacidade(PrivacidadeMixin, TestCase):
         self.assertIsNotNone(l.concluido_em)
 
     def test_grupos_hoje_amanha_proximos_atrasados(self):
-        agora = timezone.localtime()
-        # meio-dia local de cada dia evita depender da hora em que o teste roda
-        def dia(n): return (agora + timedelta(days=n)).replace(hour=12, minute=0)
-        for t, q in [("L-hoje", agora + timedelta(minutes=1)), ("L-amanha", dia(1)),
-                     ("L-depois", dia(3)), ("L-atraso", agora - timedelta(hours=1))]:
+        agora = dt(2026, 12, 3, 10)  # "agora" congelado: nada depende da hora em que o teste roda
+        for t, q in [("L-hoje", dt(2026, 12, 3, 18)), ("L-amanha", dt(2026, 12, 4, 9)),
+                     ("L-depois", dt(2026, 12, 5, 9)), ("L-atraso", dt(2026, 12, 3, 8))]:
             Lembrete.objects.create(dono=self.a, visibilidade="casa", titulo=t, quando=q)
         self.client.force_login(self.a)
-        r = self.client.get("/lembretes/")
-        for g in ("Atrasados", "Amanhã", "Próximos dias", "L-hoje", "L-amanha", "L-depois", "L-atraso"):
-            self.assertContains(r, g)
+        with mock.patch("django.utils.timezone.now", return_value=agora):
+            r = self.client.get("/lembretes/")
+        onde = {l.titulo: g for g, ls in r.context["grupos"] for l in ls}
+        self.assertEqual(onde, {"L-hoje": "Hoje", "L-amanha": "Amanhã",
+                                "L-depois": "Próximos dias", "L-atraso": "Atrasados"})
 
     def test_concluidos_so_com_parametro(self):
         self.criar(self.a, "casal", concluido_em=timezone.now())
