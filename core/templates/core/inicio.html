@@ -1,0 +1,6 @@
+{% extends "core/base.html" %}
+{% block titulo %}Início · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{{ saudacao }}{% endblock %}
+{% block sub %}<p class="sub">{{ hoje }}</p>{% endblock %}
+{% block acao_topo %}<span class="av d" style="width:36px;height:36px;font-size:15px">{{ request.user.first_name|slice:":1"|upper }}</span>{% endblock %}
+{% block conteudo %}{% endblock %}

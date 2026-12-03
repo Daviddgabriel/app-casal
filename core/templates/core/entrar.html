@@ -1,7 +1,41 @@
-<!doctype html>
-<html lang="pt-br">
-<head><meta charset="utf-8"><title>Entrar</title></head>
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · {{ NOME_APP }}</title>
+<meta name="theme-color" content="#1C1B22">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head>
 <body>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button>Entrar</button></form>
+<form method="post" class="s sem-nav" style="justify-content:center;padding:0 28px;gap:22px;box-sizing:border-box">{% csrf_token %}
+<input type="hidden" name="next" value="{{ next }}">
+<div style="display:flex;align-items:center;gap:0">
+<span style="width:56px;height:56px;border-radius:50%;background:#2F6BD8;display:block"></span>
+<span style="width:56px;height:56px;border-radius:50%;background:#B8334B;display:block;margin-left:-18px;mix-blend-mode:multiply"></span>
+</div>
+<div><h1 class="h1" style="font-size:34px">{{ NOME_APP }}</h1><p class="sub" style="font-size:15px">Tudo da nossa vida num lugar só.</p></div>
+{% if usuarios %}<div><span class="lbl">Quem é você?</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+{% for u in usuarios %}<button type="button" class="card" data-usuario="{{ u.username }}" style="align-items:center;font-family:inherit;cursor:pointer"><span class="av {% cycle 'd' 'e' %}" style="width:44px;height:44px;font-size:18px">{{ u.first_name|slice:":1"|upper }}</span><b>{{ u.first_name }}</b></button>{% endfor %}
+</div></div>{% endif %}
+<div><label class="lbl" for="id_username">Usuário</label><input id="id_username" name="username" class="in" autocomplete="username" autocapitalize="none" required value="{{ form.username.value|default:'' }}"></div>
+<div><label class="lbl" for="id_password">Senha</label><input id="id_password" name="password" class="in" type="password" autocomplete="current-password" required></div>
+{% for e in form.non_field_errors %}<p class="err" role="alert">{{ e }}</p>{% endfor %}
+<button class="btn">Entrar</button>
+<p class="mut" style="text-align:center;margin:0">Só abre na rede de casa ou pelo Tailscale.<br>Cada um vê só o seu e o que é do casal.</p>
+</form>
+<script>
+document.querySelectorAll("[data-usuario]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.getElementById("id_username").value = b.dataset.usuario;
+    document.querySelectorAll("[data-usuario]").forEach(function (o) { o.style.border = ""; });
+    b.style.border = "2px solid #1C1B22";
+    document.getElementById("id_password").focus();
+  });
+});
+</script>
 </body>
 </html>

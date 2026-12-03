@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titulo %}{{ NOME_APP }}{% endblock %}</title>
+<meta name="theme-color" content="#1C1B22">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head>
+<body>
+<div class="s">
+{% block topo %}<div class="top"><div><h1 class="h1">{% block h1 %}{% endblock %}</h1>{% block sub %}{% endblock %}</div>{% block acao_topo %}{% endblock %}</div>{% endblock %}
+<div class="body" style="gap:14px">{% block conteudo %}{% endblock %}</div>
+{% include "core/_nav.html" %}
+</div>
+</body>
+</html>
