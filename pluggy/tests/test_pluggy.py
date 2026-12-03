@@ -17,6 +17,7 @@ from core.testes_privacidade import PrivacidadeMixin
 from financas.models import Categoria, Conta, Divisao, Lancamento
 from pluggy import cliente
 from pluggy.models import ConexaoPluggy
+from pluggy import sync as sync_mod
 from pluggy.sync import atualizar, sincronizar
 
 FIX = Path(__file__).parent / "fixtures"
@@ -138,15 +139,92 @@ class Sincronizacao(Base):
         with Api(trocar={"transacoes_p1.json": p1}):
             self.assertEqual(sincronizar(self.cx, self.desde), 0)
         l.refresh_from_db()
-        self.assertEqual((l.valor, l.descricao, l.categoria, l.divisao.parte_outro), (30, "Mercado editado", cat, 20))
+        self.assertEqual((l.valor, l.descricao, l.categoria, l.divisao.parte_outro), (30, "Mercado editado", cat, Decimal("13.07")))
         conta.refresh_from_db()
         self.assertEqual((conta.nome, conta.visibilidade), ("Conta Sandbox", "casal"))  # nome atualiza, visibilidade não
 
-    def test_conta_de_outro_dono_nao_e_tocada(self):
+    def test_conta_de_outro_dono_da_erro_e_nao_importa(self):
         Conta.objects.create(dono=self.b, nome="x", pluggy_id="aaaaaaaa-0000-4000-8000-000000000001")
         with Api():
-            self.assertEqual(sincronizar(self.cx, self.desde), 0)
+            self.assertIsNone(atualizar(self.cx))
+        self.cx.refresh_from_db()
+        self.assertEqual((self.cx.status, self.cx.erro), ("erro", "Esta conexão tem contas de outra pessoa."))
         self.assertEqual(Lancamento.objects.count(), 0)
+
+    def test_transferencia_convertida_pelo_usuario_sobrevive_ao_resync(self):
+        with Api(contas="contas_ambas.json"):
+            sincronizar(self.cx, self.desde)
+        l = Lancamento.objects.get(descricao="Supermercado Bom Preço")
+        cartao = Conta.objects.get(tipo="cartao")
+        l.tipo, l.conta_destino = "transferencia", cartao
+        l.save()
+        p1 = fx("transacoes_p1.json")
+        p1["results"][0]["amount"] = -50
+        with Api(contas="contas_ambas.json", trocar={"transacoes_p1.json": p1}):
+            self.assertIsNotNone(atualizar(self.cx))
+        l.refresh_from_db()
+        self.assertEqual((l.tipo, l.conta_destino, l.valor), ("transferencia", cartao, 50))
+        self.cx.refresh_from_db()
+        self.assertEqual(self.cx.status, "ok")
+
+    def test_pagamento_de_fatura_vira_transferencia_do_banco_para_o_cartao(self):
+        with Api(contas="contas_ambas.json", transacoes={"aaaaaaaa-0000-4000-8000-000000000001": ("transacoes_pgto_banco.json",),
+                                                          "aaaaaaaa-0000-4000-8000-000000000002": ("transacoes_pgto_cartao.json",)}):
+            self.assertEqual(sincronizar(self.cx, self.desde), 2)  # pagamento no banco + Padaria; o lado do cartão é ignorado
+            self.assertEqual(sincronizar(self.cx, self.desde), 0)
+        banco, cartao = Conta.objects.get(tipo="corrente"), Conta.objects.get(tipo="cartao")
+        p = Lancamento.objects.get(descricao="Pagamento fatura")
+        self.assertEqual((p.tipo, p.conta, p.conta_destino, p.valor), ("transferencia", banco, cartao, 150))
+        self.assertFalse(Lancamento.objects.filter(descricao="Pagamento recebido").exists())
+        from financas.calculo import saldo_conta, total_fatura
+        self.assertEqual(total_fatura(cartao, 2026, 12), 40)  # o pagamento não entra na fatura nem como gasto
+        self.assertEqual(saldo_conta(banco), Decimal("1000.50"))
+
+    def test_pagamento_sem_cartao_unico_e_ignorado(self):
+        with Api(transacoes={"aaaaaaaa-0000-4000-8000-000000000001": ("transacoes_pgto_banco.json",)}):
+            self.assertEqual(sincronizar(self.cx, self.desde), 0)  # nenhum cartão importado: não importa
+        self.assertEqual(Lancamento.objects.count(), 0)
+
+    def test_divisao_escala_proporcionalmente_quando_o_valor_muda(self):
+        with Api():
+            sincronizar(self.cx, self.desde)
+        l = Lancamento.objects.get(descricao="Supermercado Bom Preço")  # 45,90
+        Divisao.objects.create(lancamento=l, parte_outro=Decimal("22.95"))
+        p1 = fx("transacoes_p1.json")
+        p1["results"][0]["amount"] = -20
+        with Api(trocar={"transacoes_p1.json": p1}):
+            sincronizar(self.cx, self.desde)
+        l.refresh_from_db()
+        self.assertEqual((l.valor, l.divisao.parte_outro), (20, Decimal("10.00")))  # 22,95 * 20/45,90 = 10,00
+
+    def test_divisao_some_com_aviso_quando_deixa_de_ser_saida(self):
+        with Api():
+            sincronizar(self.cx, self.desde)
+        l = Lancamento.objects.get(descricao="Supermercado Bom Preço")
+        Divisao.objects.create(lancamento=l, parte_outro=Decimal("10"))
+        p1 = fx("transacoes_p1.json")
+        p1["results"][0]["amount"] = 45.9
+        with Api(trocar={"transacoes_p1.json": p1}):
+            atualizar(self.cx)
+        self.assertFalse(Divisao.objects.exists())
+        self.cx.refresh_from_db()
+        self.assertIn("Um gasto dividido mudou no banco e deixou de ser dividido: Supermercado Bom Preço (05/11/2026)", self.cx.avisos)
+        self.client.force_login(self.a)
+        self.assertContains(self.client.get("/financas/conexoes/"), "deixou de ser dividido")
+
+    def test_aviso_nao_grava_se_a_sincronizacao_falha(self):
+        with Api():
+            sincronizar(self.cx, self.desde)
+        l = Lancamento.objects.get(descricao="Supermercado Bom Preço")
+        Divisao.objects.create(lancamento=l, parte_outro=Decimal("10"))
+        p1 = fx("transacoes_p1.json")
+        p1["results"][0]["amount"] = 45.9
+        with Api(trocar={"transacoes_p1.json": p1}), mock.patch("pluggy.sync._upsert_lancamento", wraps=sync_mod._upsert_lancamento) as m:
+            m.side_effect = [mock.DEFAULT, RuntimeError("x")]
+            with self.assertLogs("pluggy.sync", "ERROR"):
+                atualizar(self.cx)
+        self.cx.refresh_from_db()
+        self.assertEqual(self.cx.avisos, "")
 
     def test_erro_no_meio_desfaz_tudo(self):
         with Api(), mock.patch("pluggy.sync._upsert_lancamento", side_effect=[True, RuntimeError("x")]), \
@@ -192,6 +270,14 @@ class Cliente(TestCase):
         with Api() as api, mock.patch("pluggy.cliente.requests.request", return_value=Resp({}, 500)):
             with self.assertRaises(cliente.PluggyErro):
                 cliente.Pluggy("cid", "csecret").item("x")
+
+    def test_so_401_e_403_dizem_chaves_recusadas(self):
+        for status, texto in ((401, "recusou as chaves"), (403, "recusou as chaves"), (500, "tente de novo"), (429, "tente de novo")):
+            with mock.patch("pluggy.cliente.requests.post", return_value=Resp({}, status)):
+                with self.assertRaises(cliente.PluggyErro) as e:
+                    cliente.Pluggy("cid", "csecret").item("x")
+            self.assertIn(texto.lower(), str(e.exception).lower(), status)
+        self.assertNotIn("chaves", str(e.exception))
 
     def test_sem_chaves_da_erro_claro(self):
         with self.assertRaisesMessage(cliente.PluggyErro, "não estão configuradas"):
@@ -282,7 +368,7 @@ class Tela(TestCase):
     def test_item_invalido_ou_repetido_recusado(self):
         self.assertContains(self.client.post("/financas/conexoes/", {"item_id": "lixo"}), "Cole o id")
         ConexaoPluggy.objects.create(dono=self.a, item_id=ITEM)
-        self.assertContains(self.client.post("/financas/conexoes/", {"item_id": ITEM}), "já foi adicionada")
+        self.assertContains(self.client.post("/financas/conexoes/", {"item_id": ITEM}), "Não foi possível adicionar esta conexão")
 
     def test_reconectar_aparece_com_erro_ou_vencimento_proximo(self):
         cx = ConexaoPluggy.objects.create(dono=self.a, item_id=ITEM, status="ok",
@@ -334,3 +420,19 @@ class Restricoes(TestCase):
         self.cria(conta_destino=self.c2)
         self.cria(tipo="transferencia", conta_destino=self.c1)
         Lancamento.objects.create(conta=self.c1, tipo="transferencia", valor=1, conta_destino=self.c2, criado_por=self.a)
+
+
+class SaldoImportadoNaoEditavel(TestCase):
+    def test_saldo_inicial_de_conta_importada_nao_muda_pelo_form(self):
+        a = User.objects.create_user("a", password="x" * 12)
+        self.client.force_login(a)
+        c = Conta.objects.create(dono=a, nome="Banco", pluggy_id="p1", saldo_inicial=Decimal("10.00"))
+        r = self.client.get(f"/financas/contas/{c.pk}/")
+        self.assertContains(r, "O saldo segue o banco.")
+        self.client.post(f"/financas/contas/{c.pk}/", {"nome": "Novo", "tipo": "corrente", "saldo_inicial": "999"})
+        c.refresh_from_db()
+        self.assertEqual((c.nome, c.saldo_inicial), ("Novo", Decimal("10.00")))
+        m = Conta.objects.create(dono=a, nome="Manual")
+        self.client.post(f"/financas/contas/{m.pk}/", {"nome": "Manual", "tipo": "corrente", "saldo_inicial": "5"})
+        m.refresh_from_db()
+        self.assertEqual(m.saldo_inicial, Decimal("5"))

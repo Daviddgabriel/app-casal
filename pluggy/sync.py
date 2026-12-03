@@ -1,6 +1,6 @@
 import logging
 from datetime import date, datetime, timedelta
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 
 from django.conf import settings
 from django.db import transaction
@@ -65,27 +65,45 @@ def _upsert_conta(conexao, a):
     return c
 
 
-def _upsert_lancamento(conta, cartao, t, dono):
+PAGAMENTO_FATURA = {"credit card payment", "pagamento de cartão de crédito", "pagamento de fatura"}
+
+
+def _escalar(parte, antigo, novo):
+    """Mantém a proporção da divisão (para baixo, ao centavo), sempre entre R$ 0,01 e o valor."""
+    p = (parte * novo / antigo).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    return min(max(p, Decimal("0.01")), novo)
+
+
+def _upsert_lancamento(conta, cartao, t, dono, cartao_unico=None, avisos=None):
     valor = _dec(t["amount"])
     if valor == 0:
         return False
+    pagamento = (t.get("category") or "").strip().lower() in PAGAMENTO_FATURA and valor < 0
+    if pagamento and (cartao or cartao_unico is None):
+        return False  # lado do cartão já é a transferência do banco; sem cartão único não há destino
     # banco: saída é negativa; cartão: compra é positiva (https://docs.pluggy.ai/docs/transactions)
     saida = (valor > 0) if cartao else (valor < 0)
-    campos = {"tipo": Lancamento.Tipo.SAIDA if saida else Lancamento.Tipo.ENTRADA, "valor": abs(valor),
-              "data": _data(t["date"]), "descricao": (t.get("description") or "")[:140]}
+    campos = {"valor": abs(valor), "data": _data(t["date"]), "descricao": (t.get("description") or "")[:140]}
     l = Lancamento.objects.filter(pluggy_id=t["id"]).first()
     if l is None:
+        extra = {"tipo": Lancamento.Tipo.TRANSFERENCIA, "conta_destino": cartao_unico} if pagamento else \
+            {"tipo": Lancamento.Tipo.SAIDA if saida else Lancamento.Tipo.ENTRADA}
         Lancamento.objects.create(conta=conta, pluggy_id=t["id"], criado_por=dono,
-                                  categoria=categoria_local(t.get("category")), **campos)
+                                  categoria=categoria_local(t.get("category")), **campos, **extra)
         return True
-    for k, v in campos.items():  # categoria e conta ficam como o usuário deixou
+    antigo = l.valor
+    for k, v in campos.items():  # categoria, conta e a conversão em transferência ficam como o usuário deixou
         setattr(l, k, v)
+    if l.tipo != Lancamento.Tipo.TRANSFERENCIA:
+        l.tipo = Lancamento.Tipo.SAIDA if saida else Lancamento.Tipo.ENTRADA
     l.save()
     d = Divisao.objects.filter(lancamento=l).first()
     if d and l.tipo != Lancamento.Tipo.SAIDA:
         d.delete()
-    elif d and d.parte_outro > l.valor:
-        d.parte_outro = l.valor
+        if avisos is not None:
+            avisos.append(f"Um gasto dividido mudou no banco e deixou de ser dividido: {l.descricao} ({l.data:%d/%m/%Y})")
+    elif d and l.valor != antigo:
+        d.parte_outro = _escalar(d.parte_outro, antigo, l.valor)
         d.save()
     return False
 
@@ -99,18 +117,24 @@ def sincronizar(conexao, desde, cliente=None):
     if item.get("status") == "LOGIN_ERROR":
         raise PluggyErro(CONSENTIMENTO)
     dados = [(a, cli.transacoes(a["id"], desde)) for a in cli.contas(conexao.item_id)]
-    novos = 0
+    novos, avisos = 0, []
     with transaction.atomic():
+        contas = []
         for a, transacoes in dados:
             conta = _upsert_conta(conexao, a)
             if conta is None:
-                continue
-            cartao = a.get("type") == "CREDIT"
+                raise PluggyErro("Esta conexão tem contas de outra pessoa.")
+            contas.append((conta, a.get("type") == "CREDIT", transacoes, a))
+        cartoes = [c for c, cartao, _, _ in contas if cartao]
+        cartao_unico = cartoes[0] if len(cartoes) == 1 else None
+        for conta, cartao, transacoes, a in contas:
             for t in transacoes:
-                novos += _upsert_lancamento(conta, cartao, t, conexao.dono)
+                novos += _upsert_lancamento(conta, cartao, t, conexao.dono, cartao_unico, avisos)
             if not cartao and a.get("balance") is not None:  # saldo inicial = o que falta para bater com o saldo do banco
                 conta.saldo_inicial = _dec(a["balance"]) - (saldo_conta(conta) - conta.saldo_inicial)
                 conta.save(update_fields=["saldo_inicial", "atualizado_em"])
+    if avisos:  # só depois do commit: se o lote falhar, nada foi desfeito e nada é avisado
+        conexao.avisos = "\n".join(filter(None, [conexao.avisos, *avisos]))
     return novos
 
 

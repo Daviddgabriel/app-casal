@@ -1,0 +1,5 @@
+{"results": [
+ {"id": "dddddddd-0000-4000-8000-000000000002", "date": "2026-11-17T00:00:00.000Z", "amount": -150.0, "description": "Pagamento recebido",
+  "category": "Credit card payment", "type": "CREDIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000002"},
+ {"id": "dddddddd-0000-4000-8000-000000000003", "date": "2026-11-18T00:00:00.000Z", "amount": 40.0, "description": "Padaria",
+  "category": "Groceries", "type": "DEBIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000002"}], "next": null}

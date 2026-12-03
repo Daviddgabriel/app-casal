@@ -18,6 +18,9 @@ class ContaForm(forms.ModelForm):
 
     def __init__(self, *args, usuario, **kw):
         super().__init__(*args, **kw)
+        if self.instance.pluggy_id:  # o saldo vem do banco e é recalculado a cada importação
+            self.fields["saldo_inicial"].disabled = True
+            self.fields["saldo_inicial"].help_text = "O saldo segue o banco."
         if self.instance.pk and self.instance.dono_id != usuario.pk:
             del self.fields["visibilidade"]  # só o dono muda a visibilidade
         else:

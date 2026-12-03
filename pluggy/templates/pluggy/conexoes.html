@@ -9,6 +9,7 @@
 <span class="mut">Status: {{ c.get_status_display }}{% if c.erro %} · {{ c.erro }}{% endif %}</span>
 <span class="mut">Última sincronização: {% if c.ultima_sync %}{{ c.ultima_sync|date:"d/m/Y H:i" }}{% else %}nunca{% endif %}</span>
 <span class="mut">Consentimento até: {% if c.consentimento_expira_em %}{{ c.consentimento_expira_em|date:"d/m/Y" }}{% else %}não informado{% endif %}</span>
+{% if c.lista_avisos %}<div class="card neg" role="alert">{% for av in c.lista_avisos %}<span>{{ av }}</span>{% endfor %}<form method="post" action="/financas/conexoes/{{ c.pk }}/dispensar-avisos/">{% csrf_token %}<button class="btn btn2">Entendi</button></form></div>{% endif %}
 {% if c.reconectar %}<a class="btn btn2" href="{{ meu_pluggy }}" rel="noopener" target="_blank">Reconectar</a>{% endif %}
 <div class="row"><form method="post" action="/financas/conexoes/{{ c.pk }}/atualizar/">{% csrf_token %}<button class="btn">Atualizar</button></form>
 <form method="post" action="/financas/conexoes/{{ c.pk }}/remover/">{% csrf_token %}<button class="btn btn2">Remover</button></form></div></div>

@@ -12,6 +12,7 @@ class ConexaoPluggy(Conteudo):
     item_id = models.CharField(max_length=80, unique=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDENTE)
     erro = models.CharField(max_length=200, blank=True)
+    avisos = models.TextField(blank=True)  # um por linha; o usuário dispensa na tela
     ultima_sync = models.DateTimeField(null=True, blank=True)  # última vez que deu certo
     ultima_tentativa = models.DateTimeField(null=True, blank=True)  # segura o agendador de insistir em erro
     consentimento_expira_em = models.DateTimeField(null=True, blank=True)

@@ -23,6 +23,9 @@
       -> results[]: id, date, amount, description, descriptionRaw, category (texto em inglês, ex. "Groceries"; exige plano
       Pro do categorizador, por isso pode vir null), categoryId, type DEBIT|CREDIT.
                                                                           https://docs.pluggy.ai/reference/transactions-list-by-cursor
+    - Pagamento de fatura: a doc de categorias (https://docs.pluggy.ai/docs/transaction-categories) lista "Credit card payment"
+      dentro de "Transfers" (id 05000000), SEM publicar o id da subcategoria; por isso o código casa pelo NOME
+      ("credit card payment", ou a tradução em pt). Conferir o id/tradução reais com GET /categories no sandbox.
     - GET /categories -> results[]: id, description, descriptionTranslated (pt), parentId.
                                                                           https://docs.pluggy.ai/reference/categories-list
     Sinal do amount (https://docs.pluggy.ai/docs/transactions): em CARTÃO DE CRÉDITO a compra é POSITIVA e pagamento/estorno
@@ -57,8 +60,10 @@ class Pluggy:
                               timeout=TIMEOUT)
         except requests.RequestException:
             raise PluggyErro("Não consegui falar com a Pluggy. Tente de novo mais tarde.") from None
-        if r.status_code != 200:
+        if r.status_code in (401, 403):
             raise PluggyErro("A Pluggy recusou as chaves. Confira PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET.")
+        if r.status_code != 200:
+            raise PluggyErro(f"A Pluggy respondeu com erro ({r.status_code}). Tente de novo mais tarde.")
         self._key = r.json()["apiKey"]
 
     def _get(self, caminho, params=None):

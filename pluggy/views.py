@@ -27,7 +27,7 @@ class ConexaoForm(forms.Form):
         except ValueError:
             raise forms.ValidationError("Cole o id do item como aparece na Pluggy (letras, números e hifens).") from None
         if ConexaoPluggy.objects.filter(item_id=v).exists():
-            raise forms.ValidationError("Esta conexão já foi adicionada.")
+            raise forms.ValidationError("Não foi possível adicionar esta conexão.")
         return v
 
 
@@ -47,6 +47,7 @@ def lista(request):
     limite = timezone.now() + timedelta(days=30)
     conexoes = list(ConexaoPluggy.objects.filter(dono=request.user).order_by("-id"))
     for c in conexoes:
+        c.lista_avisos = c.avisos.splitlines()
         c.reconectar = c.status != ConexaoPluggy.Status.OK or bool(
             c.consentimento_expira_em and c.consentimento_expira_em < limite)
     sem_dias = Conta.objects.filter(dono=request.user, tipo=Conta.Tipo.CARTAO, pluggy_id__isnull=False).filter(
@@ -66,4 +67,12 @@ def atualizar(request, pk):
 def remover(request, pk):
     obter_do_dono(ConexaoPluggy.objects.all(), request.user, pk=pk).delete()  # contas e lançamentos importados ficam
     messages.success(request, "Conexão removida. O que já foi importado continua em Finanças.")
+    return redirect("/financas/conexoes/")
+
+
+@require_POST
+def dispensar_avisos(request, pk):
+    cx = obter_do_dono(ConexaoPluggy.objects.all(), request.user, pk=pk)
+    cx.avisos = ""
+    cx.save()
     return redirect("/financas/conexoes/")
