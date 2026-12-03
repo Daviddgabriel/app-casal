@@ -29,3 +29,4 @@ class Preferencia(models.Model):
     TEMAS = [("auto", "Automático"), ("claro", "Claro"), ("escuro", "Escuro")]
     usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferencia")
     tema = models.CharField(max_length=10, choices=TEMAS, default="auto")
+    foto = models.ImageField(upload_to="perfil/", blank=True)

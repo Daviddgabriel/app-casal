@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static perfil %}<!doctype html>
 <html lang="pt-BR" data-tema="{{ tema }}">
 <head>
 <meta charset="utf-8">
@@ -19,7 +19,7 @@
 <div><h1 class="h1" style="font-size:34px">{{ NOME_APP }}</h1><p class="sub" style="font-size:15px">Tudo da nossa vida num lugar só.</p></div>
 {% if usuarios %}<div><span class="lbl">Quem é você?</span>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-{% for u in usuarios %}<button type="button" class="card" data-usuario="{{ u.username }}" style="align-items:center;font-family:inherit;cursor:pointer"><span class="av {% cycle 'd' 'e' %}" style="width:44px;height:44px;font-size:18px">{{ u.first_name|slice:":1"|upper }}</span><b>{{ u.first_name }}</b></button>{% endfor %}
+{% for u in usuarios %}<button type="button" class="card" data-usuario="{{ u.username }}" style="align-items:center;font-family:inherit;cursor:pointer">{% avatar u 44 %}<b>{{ u.first_name }}</b></button>{% endfor %}
 </div></div>{% endif %}
 <div><label class="lbl" for="id_username">Usuário</label><input id="id_username" name="username" class="in" autocomplete="username" autocapitalize="none" required value="{{ form.username.value|default:'' }}"></div>
 <div><label class="lbl" for="id_password">Senha</label><div style="position:relative"><input id="id_password" name="password" class="in" type="password" autocomplete="current-password" required style="padding-right:48px">

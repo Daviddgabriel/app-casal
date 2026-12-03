@@ -1,0 +1,1 @@
+{% if foto %}<img class="av" src="/entrar/foto/{{ u.pk }}/?v={{ foto }}" alt="{{ u.first_name }}" style="width:{{ tam }}px;height:{{ tam }}px;object-fit:cover">{% else %}<span class="av {{ cor }}" style="width:{{ tam }}px;height:{{ tam }}px;font-size:{{ fonte }}px">{{ u.first_name|slice:":1"|upper }}</span>{% endif %}

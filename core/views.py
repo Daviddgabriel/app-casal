@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView
-from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
+from django import forms
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 import json
 import re
 from urllib.parse import urlsplit
@@ -13,6 +14,7 @@ from django.utils import timezone
 
 from contas_pagar.regras import vencendo
 from core.acesso import visiveis
+from core.fotos import preparar_foto
 from core.models import InscricaoPush, Preferencia
 from core.templatetags.formato import data_longa
 from financas.calculo import resumo_mes
@@ -118,3 +120,37 @@ def manifest(request):
 def sw(request):
     with open(settings.BASE_DIR / "core/static/core/sw.js", encoding="utf-8") as f:
         return HttpResponse(f.read(), content_type="application/javascript")
+
+
+def perfil(request):
+    pref, _ = Preferencia.objects.get_or_create(usuario=request.user)
+    erros = []
+    if request.method == "POST" and request.FILES.get("foto"):
+        try:
+            nova = preparar_foto(request.FILES["foto"], lado=400, quadrada=True)
+        except forms.ValidationError as e:
+            erros = e.messages
+        else:
+            antiga = pref.foto.name
+            pref.foto.save(nova.name, nova)
+            if antiga:
+                pref.foto.storage.delete(antiga)
+            return redirect("inicio")
+    return render(request, "core/perfil.html", {"erros": erros, "tem_foto": bool(pref.foto)})
+
+
+@require_POST
+def perfil_remover(request):
+    pref = Preferencia.objects.filter(usuario=request.user).first()
+    if pref and pref.foto:
+        pref.foto.delete()
+    return redirect("inicio")
+
+
+def foto_perfil(request, pk):
+    pref = Preferencia.objects.filter(usuario_id=pk, usuario__is_active=True).exclude(foto="").first()
+    if not pref:
+        raise Http404
+    r = FileResponse(pref.foto.open("rb"), content_type="image/jpeg")
+    r["Cache-Control"] = "private, max-age=31536000, immutable"  # a URL muda (?v=) quando a foto muda
+    return r

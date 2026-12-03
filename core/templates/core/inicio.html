@@ -1,9 +1,9 @@
 {% extends "core/base.html" %}
-{% load formato %}
+{% load formato perfil %}
 {% block titulo %}Início · {{ NOME_APP }}{% endblock %}
 {% block h1 %}{{ saudacao }}{% endblock %}
 {% block sub %}<p class="sub">{{ hoje }}</p>{% endblock %}
-{% block acao_topo %}<span class="av d" style="width:36px;height:36px;font-size:15px">{{ request.user.first_name|slice:":1"|upper }}</span>{% endblock %}
+{% block acao_topo %}<a href="/perfil/" aria-label="Foto de perfil">{% avatar request.user 36 %}</a>{% endblock %}
 {% block conteudo %}
 <button id="ativar-avisos" class="btn" hidden data-chave="{{ vapid_public }}">Ativar avisos neste aparelho</button>
 <form method="post" action="/notas/nova/" class="card" style="flex-direction:row;align-items:center;padding:10px 14px">{% csrf_token %}

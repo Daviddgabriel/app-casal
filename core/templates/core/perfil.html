@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% load perfil %}
+{% block titulo %}Foto de perfil · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Foto de perfil{% endblock %}
+{% block conteudo %}
+<form method="post" enctype="multipart/form-data" class="card" style="align-items:center;gap:16px">{% csrf_token %}
+{% avatar request.user 120 %}
+<b>{{ request.user.first_name }}</b>
+{% for e in erros %}<p class="err" role="alert">{{ e }}</p>{% endfor %}
+<label class="lbl" for="id_foto" style="align-self:stretch">Escolher foto</label>
+<input id="id_foto" type="file" name="foto" accept="image/*" class="in" required>
+<div class="row" style="align-self:stretch"><button class="btn">Salvar</button><a class="btn btn2" href="/">Cancelar</a></div>
+</form>
+{% if tem_foto %}<form method="post" action="/perfil/remover/" onsubmit="return confirm('Remover a foto de perfil?')">{% csrf_token %}<button class="btn btn2">Remover foto</button></form>{% endif %}
+{% endblock %}
