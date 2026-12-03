@@ -11,10 +11,12 @@
     return Uint8Array.from(atob((b64 + p).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
   };
   navigator.serviceWorker.register("/sw.js", {scope: "/"}).then(async (reg) => {
-    const btn = document.getElementById("ativar-avisos");
-    if (!btn || !("PushManager" in window)) return;
+    if (!("PushManager" in window)) return;
     const sub = await reg.pushManager.getSubscription();
-    if (sub && Notification.permission === "granted") return;
+    // reenvia sempre: reatribui o aparelho a quem está logado e recria linha apagada no servidor
+    if (sub && Notification.permission === "granted") { post("/push/inscrever/", sub); return; }
+    const btn = document.getElementById("ativar-avisos");
+    if (!btn) return;
     btn.hidden = false;
     btn.onclick = async () => {
       if (await Notification.requestPermission() !== "granted") return;

@@ -21,10 +21,12 @@ def enviar(usuario, texto):
                 data=f'{{"title": "{texto}"}}',  # texto fixo e genérico; nunca o conteúdo do lembrete
                 vapid_private_key=settings.VAPID_PRIVATE_KEY,
                 vapid_claims={"sub": f"mailto:{settings.VAPID_EMAIL}"},
+                timeout=10,
             )
             enviados += 1
-        except pywebpush.WebPushException as e:
-            if e.response is not None and e.response.status_code in (404, 410):
+        except Exception as e:  # uma inscrição ruim não pode derrubar as outras
+            r = getattr(e, "response", None)
+            if r is not None and r.status_code in (404, 410):
                 i.delete()
             else:
                 log.warning("Falha no push para %s: %s", usuario, e)

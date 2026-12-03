@@ -128,3 +128,53 @@ class Inscrever(TestCase):
         self.client.force_login(self.a)
         r = self.client.post("/push/inscrever/", "{}", content_type="application/json")
         self.assertEqual(r.status_code, 400)
+
+
+class Validacao(TestCase):
+    def setUp(self):
+        self.a = User.objects.create_user("a", password="x" * 12)
+        self.client.force_login(self.a)
+
+    def post(self, endpoint="https://p/1", p="k" * 20, a="s" * 10):
+        return self.client.post("/push/inscrever/", json.dumps(
+            {"endpoint": endpoint, "keys": {"p256dh": p, "auth": a}}), content_type="application/json")
+
+    def test_rejeita_entradas_ruins(self):
+        for kw in ({"endpoint": "http://p/1"}, {"endpoint": "https:///x"}, {"endpoint": "https://p/" + "a" * 1000},
+                   {"endpoint": "ftp://p/1"}, {"p": ""}, {"a": ""}, {"p": "não base64!"}, {"a": "x" * 200}):
+            self.assertEqual(self.post(**kw).status_code, 400, kw)
+        self.assertEqual(InscricaoPush.objects.count(), 0)
+        self.assertEqual(self.post().status_code, 200)
+
+
+class Robustez(TestCase):
+    def setUp(self):
+        self.a = User.objects.create_user("a", password="x" * 12)
+        self.agora = timezone.now()
+
+    def test_excecao_no_envio_nao_trava_o_lote(self):
+        for t in ("1", "2"):
+            Lembrete.objects.create(dono=self.a, visibilidade="pessoal", titulo=t, quando=self.agora)
+        with mock.patch("lembretes.push.enviar", side_effect=[RuntimeError("x"), 0]):
+            try:
+                rodar_uma_vez(self.agora)
+            except RuntimeError:
+                pass
+        self.assertEqual(Lembrete.objects.filter(notificado_em__isnull=False).count(), 2)
+
+    def test_enviar_engole_erro_por_inscricao(self):
+        InscricaoPush.objects.create(usuario=self.a, endpoint="https://p/1", p256dh="k", auth="s")
+        InscricaoPush.objects.create(usuario=self.a, endpoint="https://p/2", p256dh="k", auth="s")
+        with override_settings(VAPID_PRIVATE_KEY="p", VAPID_PUBLIC_KEY="q"), \
+                mock.patch("pywebpush.webpush", side_effect=[ValueError("chave"), None]) as w:
+            self.assertEqual(push.enviar(self.a, "t"), 1)
+        self.assertEqual(w.call_args.kwargs["timeout"], 10)
+
+    def test_duas_rodadas_enviam_uma_vez(self):
+        Lembrete.objects.create(dono=self.a, visibilidade="pessoal", titulo="x", quando=self.agora)
+        ContaPagar.objects.create(dono=self.a, visibilidade="pessoal", descricao="L", valor=1,
+                                  vencimento=timezone.localdate(self.agora))
+        with mock.patch("lembretes.push.enviar", return_value=0) as e:
+            rodar_uma_vez(self.agora)
+            rodar_uma_vez(self.agora)
+        self.assertEqual(e.call_count, 2)

@@ -1,4 +1,4 @@
-from datetime import timedelta
+import logging
 
 from django.contrib.auth import get_user_model
 from django.utils import timezone
@@ -8,18 +8,27 @@ from contas_pagar.regras import vencendo
 from lembretes import push
 from lembretes.models import Lembrete
 
+log = logging.getLogger(__name__)
+
 
 def _destinatarios(item):
     ativos = get_user_model().objects.filter(is_active=True)
     return [item.dono] if item.visibilidade == "pessoal" else list(ativos)
 
 
+def _enviar(usuarios, texto):
+    for u in usuarios:
+        try:
+            push.enviar(u, texto)
+        except Exception:
+            log.exception("Falha ao avisar %s", u)
+
+
 def rodar_uma_vez(agora):
     for l in Lembrete.objects.filter(quando__lte=agora, concluido_em=None, notificado_em=None).select_related("dono"):
-        for u in _destinatarios(l):
-            push.enviar(u, "Você tem um lembrete")
-        l.notificado_em = agora  # marca mesmo sem aparelho inscrito, senão repetiria para sempre
-        l.save(update_fields=["notificado_em"])
+        # reserva antes de enviar: marca mesmo sem aparelho inscrito e impede reenvio/corrida
+        if Lembrete.objects.filter(pk=l.pk, notificado_em=None).update(notificado_em=agora):
+            _enviar(_destinatarios(l), "Você tem um lembrete")
     hoje = timezone.localdate(agora)
     donos = get_user_model().objects.filter(is_active=True)
     avisadas = set()
@@ -28,6 +37,5 @@ def rodar_uma_vez(agora):
             if c.pk in avisadas:
                 continue
             avisadas.add(c.pk)
-            for d in _destinatarios(c):
-                push.enviar(d, "Você tem uma conta vencendo")
-            ContaPagar.objects.filter(pk=c.pk).update(aviso_enviado_em=agora)
+            if ContaPagar.objects.filter(pk=c.pk, aviso_enviado_em=None).update(aviso_enviado_em=agora):
+                _enviar(_destinatarios(c), "Você tem uma conta vencendo")

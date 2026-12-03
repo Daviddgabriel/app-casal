@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView
 from django.http import HttpResponse, JsonResponse
 import json
+import re
+from urllib.parse import urlsplit
 from datetime import timedelta
 
 from django.shortcuts import render
@@ -15,6 +17,8 @@ from core.models import InscricaoPush
 from core.templatetags.formato import data_longa
 from financas.calculo import resumo_mes
 from lembretes.models import Lembrete
+
+BASE64URL = re.compile(r"[A-Za-z0-9_-]+={0,2}")
 
 
 class Entrar(LoginView):
@@ -55,8 +59,16 @@ def inicio(request):
 def _dados_push(request):
     try:
         d = json.loads(request.body)
-        return d["endpoint"], d["keys"]["p256dh"], d["keys"]["auth"]
-    except (ValueError, KeyError, TypeError):
+        ep, p256dh, auth = d["endpoint"], d["keys"]["p256dh"], d["keys"]["auth"]
+        u = urlsplit(ep)
+        # só https com host: o worker faz POST nesse endereço
+        if not (isinstance(ep, str) and len(ep) <= 1000 and u.scheme == "https" and u.hostname):
+            return None
+        for v, mx in ((p256dh, 200), (auth, 100)):
+            if not (isinstance(v, str) and 0 < len(v) <= mx and BASE64URL.fullmatch(v)):
+                return None
+        return ep, p256dh, auth
+    except (ValueError, KeyError, TypeError, AttributeError):
         return None
 
 
