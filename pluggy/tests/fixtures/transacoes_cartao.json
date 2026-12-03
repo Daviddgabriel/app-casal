@@ -1,0 +1,6 @@
+{"results": [
+ {"id": "cccccccc-0000-4000-8000-000000000001", "date": "2026-11-08T00:00:00.000Z", "amount": 80.0, "description": "Cinema",
+  "category": "Entertainment", "type": "DEBIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000002", "currencyCode": "BRL"},
+ {"id": "cccccccc-0000-4000-8000-000000000002", "date": "2026-11-09T00:00:00.000Z", "amount": -80.0, "description": "Estorno cinema",
+  "category": "Entertainment", "type": "CREDIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000002", "currencyCode": "BRL"}],
+ "next": null}

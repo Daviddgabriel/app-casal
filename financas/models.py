@@ -60,6 +60,15 @@ class Lancamento(models.Model):
 
     class Meta:
         ordering = ["-data", "-id"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(valor__gt=0), name="lancamento_valor_positivo"),
+            models.CheckConstraint(
+                condition=models.Q(conta_destino__isnull=True) | models.Q(tipo="transferencia"),
+                name="lancamento_destino_so_em_transferencia"),
+            models.CheckConstraint(
+                condition=models.Q(conta_destino__isnull=True) | ~models.Q(conta_destino=models.F("conta")),
+                name="lancamento_destino_diferente_da_origem"),
+        ]
 
 
 class Divisao(models.Model):

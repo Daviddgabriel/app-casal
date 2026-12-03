@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block titulo %}Conexões bancárias · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Conexões bancárias{% endblock %}
+{% block conteudo %}
+{% for m in messages %}<p class="card" role="status">{{ m }}</p>{% endfor %}
+{% if cartoes_sem_dias %}<p class="card neg" role="alert">Preencha o dia de fechamento e de vencimento {% for c in cartoes_sem_dias %}de <a href="/financas/contas/{{ c.pk }}/">{{ c.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %} para a fatura funcionar.</p>{% endif %}
+{% for c in conexoes %}<div class="card">
+<b>{{ c.item_id }}</b>
+<span class="mut">Status: {{ c.get_status_display }}{% if c.erro %} · {{ c.erro }}{% endif %}</span>
+<span class="mut">Última sincronização: {% if c.ultima_sync %}{{ c.ultima_sync|date:"d/m/Y H:i" }}{% else %}nunca{% endif %}</span>
+<span class="mut">Consentimento até: {% if c.consentimento_expira_em %}{{ c.consentimento_expira_em|date:"d/m/Y" }}{% else %}não informado{% endif %}</span>
+{% if c.reconectar %}<a class="btn btn2" href="{{ meu_pluggy }}" rel="noopener" target="_blank">Reconectar</a>{% endif %}
+<div class="row"><form method="post" action="/financas/conexoes/{{ c.pk }}/atualizar/">{% csrf_token %}<button class="btn">Atualizar</button></form>
+<form method="post" action="/financas/conexoes/{{ c.pk }}/remover/">{% csrf_token %}<button class="btn btn2">Remover</button></form></div></div>
+{% empty %}<p class="mut">Nenhuma conexão ainda.</p>{% endfor %}
+<form method="post" class="card">{% csrf_token %}{{ form.as_p }}<button class="btn">Adicionar</button>
+<span class="mut">Conecte o banco em meu.pluggy.ai e copie o id do item na Demo do painel da Pluggy.</span></form>
+<a class="btn btn2" href="/financas/">Voltar</a>
+{% endblock %}

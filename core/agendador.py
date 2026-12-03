@@ -7,6 +7,7 @@ from contas_pagar.models import ContaPagar
 from contas_pagar.regras import vencendo
 from lembretes import push
 from lembretes.models import Lembrete
+from pluggy.sync import sincronizar_vencidas
 
 log = logging.getLogger(__name__)
 
@@ -39,3 +40,7 @@ def rodar_uma_vez(agora):
             avisadas.add(c.pk)
             if ContaPagar.objects.filter(pk=c.pk, aviso_enviado_em=None).update(aviso_enviado_em=agora):
                 _enviar(_destinatarios(c), "Você tem uma conta vencendo")
+    try:
+        sincronizar_vencidas(agora)
+    except Exception:
+        log.exception("Falha ao sincronizar a Pluggy")

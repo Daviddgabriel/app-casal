@@ -1,0 +1,6 @@
+{"results": [
+ {"id": "bbbbbbbb-0000-4000-8000-000000000001", "date": "2026-11-05T00:00:00.000Z", "amount": -45.9, "description": "Supermercado Bom Preço",
+  "category": "Groceries", "type": "DEBIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000001", "currencyCode": "BRL"},
+ {"id": "bbbbbbbb-0000-4000-8000-000000000002", "date": "2026-11-06T00:00:00.000Z", "amount": 3000.0, "description": "Salário",
+  "category": "Salary", "type": "CREDIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000001", "currencyCode": "BRL"}],
+ "next": "?accountId=aaaaaaaa-0000-4000-8000-000000000001&after=cursor2"}

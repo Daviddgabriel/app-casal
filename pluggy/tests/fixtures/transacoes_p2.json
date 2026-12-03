@@ -1,0 +1,4 @@
+{"results": [
+ {"id": "bbbbbbbb-0000-4000-8000-000000000003", "date": "2026-11-07T00:00:00.000Z", "amount": -20.0, "description": "Pix amigo",
+  "category": "Alguma categoria nova", "type": "DEBIT", "accountId": "aaaaaaaa-0000-4000-8000-000000000001", "currencyCode": "BRL"}],
+ "next": null}
