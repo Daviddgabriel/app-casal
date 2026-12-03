@@ -1,6 +1,5 @@
 from datetime import date
 from decimal import Decimal
-from unittest import skip
 
 from django.test import TestCase
 
@@ -53,11 +52,10 @@ class Periodo(DoisUsuarios):
         lanc(nu, "transferencia", "70", conta_destino=c, data=date(2026, 12, 6))  # pagamento
         self.assertEqual(total_fatura(c, 2026, 12), Decimal("120.00"))
 
-    @skip("resumo_mes chega na Task 10")
     def test_pagamento_da_fatura_nao_e_gasto(self):
         from financas.calculo import resumo_mes
-        nu = conta(self.a, saldo_inicial="2000")
-        c = self.cartao(28, 6)
+        nu = conta(self.a, saldo_inicial="2000", visibilidade="pessoal")
+        c = self.cartao(28, 6, visibilidade="pessoal")
         lanc(c, "saida", "300", data=date(2026, 12, 2))
         lanc(nu, "transferencia", "300", conta_destino=c, data=date(2026, 12, 6))
         self.assertEqual(resumo_mes(self.a, "minhas", 2026, 12).saidas, Decimal("300.00"))

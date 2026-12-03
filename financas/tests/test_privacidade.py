@@ -24,6 +24,14 @@ class ContaPrivacidade(PrivacidadeMixin, TestCase):
     def url_apagar(self, obj):
         return f"/financas/contas/{obj.pk}/apagar/"
 
+    def test_os_dois_veem_casal_e_casa(self):
+        # a tela lista as contas da aba escolhida
+        for vis in ("casal", "casa"):
+            obj = self.criar(self.a, vis)
+            self.client.force_login(self.b)
+            self.assertContains(self.client.get(f"/financas/?aba={vis}"), self.texto(obj))
+            obj.delete()
+
 
 class DoisUsuarios(TestCase):
     def setUp(self):

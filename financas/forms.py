@@ -1,9 +1,7 @@
-from decimal import ROUND_DOWN, Decimal
-
 from django import forms
 
 from core.acesso import visiveis
-from financas.calculo import dividir
+from financas.calculo import dividir, metade
 from financas.models import Categoria, Conta, Divisao, Lancamento
 
 
@@ -67,9 +65,9 @@ class LancamentoForm(forms.ModelForm):
         self.fields["conta_destino"].label = "Conta de destino"
         div = getattr(self.instance, "divisao", None) if self.instance.pk else None
         if div and not self.is_bound:
-            metade = (self.instance.valor / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+            meia = metade(self.instance.valor)
             self.initial.update(dividir=True, area=div.area, parte_outro=div.parte_outro,
-                                modo="metade" if div.parte_outro == metade else "outro")
+                                modo="metade" if div.parte_outro == meia else "outro")
 
     def clean(self):
         d = super().clean()
@@ -88,7 +86,7 @@ class LancamentoForm(forms.ModelForm):
             if d.get("modo") == "outro":
                 p, campo = d.get("parte_outro"), "parte_outro"
             else:
-                p, campo = (v / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN), None
+                p, campo = metade(v), None
             if p is None or not 0 < p <= v:
                 self.add_error(campo, "A parte do outro deve ser maior que zero e até o total do gasto.")
         return d

@@ -1,8 +1,10 @@
 from calendar import monthrange
 from datetime import date, timedelta
+from dataclasses import dataclass
 from decimal import ROUND_DOWN, Decimal
 
-from django.db.models import Q, Sum
+from django.db.models import Case, DecimalField, F, Q, Sum, Value, When
+from django.db.models.functions import Coalesce
 
 from core.acesso import visiveis
 from core.usuarios import outro
@@ -66,11 +68,16 @@ def total_fatura(conta, ano, mes):
     return (r["sai"] or Decimal("0")) - (r["ent"] or Decimal("0"))
 
 
+def metade(valor):
+    """Metade para baixo, ao centavo: o centavo extra fica com quem pagou."""
+    return (valor / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+
+
 def dividir(lancamento, parte_outro=None, area="casal"):
     if lancamento.tipo != Lancamento.Tipo.SAIDA:
         raise ValueError("Só saída pode ser dividida.")
-    if parte_outro is None:  # metade para baixo: o centavo extra fica com quem pagou
-        parte_outro = (lancamento.valor / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    if parte_outro is None:
+        parte_outro = metade(lancamento.valor)
     if not 0 < parte_outro <= lancamento.valor:
         raise ValueError("A parte do outro deve ficar entre R$ 0,01 e o valor total.")
     return Divisao.objects.update_or_create(
@@ -84,3 +91,40 @@ def saldo_acerto(usuario):
     pagou = lambda u: soma(Divisao.objects.filter(lancamento__conta__dono=u), "parte_outro")
     acertos = lambda de, para: soma(Acerto.objects.filter(de=de, para=para), "valor")
     return pagou(usuario) - pagou(o) - acertos(o, usuario) + acertos(usuario, o)
+
+
+@dataclass
+class Resumo:
+    entradas: Decimal
+    saidas: Decimal
+    saldo_contas: Decimal
+    por_categoria: list  # [(nome, Decimal)] do maior para o menor
+    contas: list  # [(Conta, saldo)]
+
+
+def resumo_mes(usuario, aba, ano, mes):
+    """aba: minhas | casal | casa. Transferências ficam sempre de fora; só entra conta que `usuario` enxerga."""
+    if aba not in ("minhas", "casal", "casa"):
+        raise ValueError(aba)
+    ini = date(ano, mes, 1)
+    do_mes = Lancamento.objects.filter(data__gte=ini, data__lt=date(ano + (mes == 12), mes % 12 + 1, 1))
+    T = Lancamento.Tipo
+    dec = DecimalField(max_digits=14, decimal_places=2)
+    if aba == "minhas":
+        contas = Conta.objects.filter(dono=usuario, visibilidade="pessoal")
+        o = outro(usuario)
+        # divididas da conta pessoal do outro entram só com a minha parte (parte_outro, do ponto de vista dele)
+        extra = Q(conta__dono=o, conta__visibilidade="pessoal", divisao__isnull=False) if o else Q(pk__in=[])
+        meu_valor = F("valor") - Coalesce("divisao__parte_outro", Value(Decimal("0")), output_field=dec)
+        valor = Case(When(conta__dono=usuario, then=meu_valor), default=F("divisao__parte_outro"), output_field=dec)
+    else:
+        contas = Conta.objects.filter(visibilidade=aba)
+        # dividida de conta pessoal (ou de outra área) conta inteira; a da própria área já entrou pela conta
+        extra = Q(divisao__area=aba) & ~Q(conta__visibilidade=aba)
+        valor = F("valor")
+    entradas = do_mes.filter(conta__in=contas, tipo=T.ENTRADA).aggregate(t=Sum("valor"))["t"] or Decimal("0")
+    linhas = (do_mes.filter(Q(conta__in=contas, tipo=T.SAIDA) | extra)
+              .values("categoria__nome").annotate(t=Sum(valor, output_field=dec)))
+    por_cat = sorted(((l["categoria__nome"] or "Sem categoria", l["t"]) for l in linhas), key=lambda x: (-x[1], x[0]))
+    lista = [(c, saldo_conta(c)) for c in contas.order_by("nome")]
+    return Resumo(entradas, sum((v for _, v in por_cat), Decimal("0")), sum((s for _, s in lista), Decimal("0")), por_cat, lista)

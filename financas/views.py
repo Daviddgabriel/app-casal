@@ -11,29 +11,60 @@ from django.views.decorators.http import require_POST
 from core.templatetags.formato import MESES_LONGOS
 from core.acesso import obter_do_dono, obter_visivel, visiveis
 from core.usuarios import outro
-from financas.calculo import (fatura_atual, saldo_acerto, lancamentos_visiveis, periodo_fatura, saldo_conta, total_fatura,
-                              vencimento_fatura)
+from financas.calculo import (fatura_atual, saldo_acerto, lancamentos_visiveis, periodo_fatura, resumo_mes, saldo_conta,
+                              total_fatura, vencimento_fatura)
 from financas.forms import ContaForm, LancamentoForm
 from financas.models import Acerto, Conta, Divisao, Lancamento
 
 
+ABAS = [("minhas", "Minhas"), ("casal", "Casal"), ("casa", "Casa")]
+SALDO_ROTULO = {"minhas": "Saldo nas minhas contas", "casal": "Saldo nas contas do casal", "casa": "Saldo nas contas da casa"}
+
+
+def _mes_ano(ano, mes, delta):
+    n = ano * 12 + mes - 1 + delta
+    return n // 12, n % 12 + 1
+
+
+def _ano_mes(request, padrao):
+    try:
+        ano, mes = int(request.GET["ano"]), int(request.GET["mes"])
+        if not (1 <= mes <= 12 and 2 <= ano <= 9998):
+            raise ValueError
+    except (KeyError, ValueError):
+        return padrao
+    return ano, mes
+
+
 def inicio(request):
-    # Task 10 troca por o resumo do mês e re-hospeda o bloco de divididas
-    contas = list(visiveis(Conta.objects.all(), request.user))
-    for c in contas:
-        c.saldo = saldo_conta(c)
     hoje = timezone.localdate()
-    o = outro(request.user)
-    divididas = list(Lancamento.objects.filter(divisao__isnull=False, data__year=hoje.year, data__month=hoje.month)
-                     .select_related("conta", "categoria", "divisao").order_by("-data", "-pk"))
-    pagou = {request.user.pk: Decimal("0"), o and o.pk: Decimal("0")}
-    for l in divididas:
-        l.sua_parte = l.valor - l.divisao.parte_outro if l.conta.dono_id == request.user.pk else l.divisao.parte_outro
-        pagou[l.conta.dono_id] += l.valor
-    saldo = saldo_acerto(request.user)
-    return render(request, "financas/contas.html", {
-        "nav": "financas", "contas": contas, "divididas": divididas, "outro": o, "saldo": saldo, "abs_saldo": abs(saldo),
-        "voce_pagou": pagou[request.user.pk], "outro_pagou": pagou[o and o.pk]})
+    aba = request.GET.get("aba")
+    if aba not in dict(ABAS):
+        aba = "minhas"
+    ano, mes = _ano_mes(request, (hoje.year, hoje.month))
+    r = resumo_mes(request.user, aba, ano, mes)
+    linhas = []
+    for c, saldo in r.contas:
+        linha = {"conta": c, "valor": saldo}
+        if c.tipo == Conta.Tipo.CARTAO and c.dia_fechamento and c.dia_vencimento:
+            fa, fm = fatura_atual(c, hoje)
+            linha.update(valor=total_fatura(c, fa, fm), vence=vencimento_fatura(c, fa, fm))
+        linhas.append(linha)
+    ctx = {"nav": "financas", "abas": ABAS, "ativa": aba, "resumo": r, "linhas": linhas, "rotulo": SALDO_ROTULO[aba],
+           "mes_nome": f"{MESES_LONGOS[mes - 1].capitalize()} {ano}",
+           "mes_ant": _mes_ano(ano, mes, -1), "mes_prox": _mes_ano(ano, mes, 1), "ano": ano, "mes": mes}
+    if aba != "casa":
+        o = outro(request.user)
+        divididas = list(Lancamento.objects.filter(divisao__isnull=False, data__year=ano, data__month=mes)
+                         .select_related("conta", "categoria", "divisao").order_by("-data", "-pk"))
+        pagou = {request.user.pk: Decimal("0"), o and o.pk: Decimal("0")}
+        for l in divididas:
+            l.sua_parte = l.valor - l.divisao.parte_outro if l.conta.dono_id == request.user.pk else l.divisao.parte_outro
+            pagou[l.conta.dono_id] += l.valor
+        saldo = saldo_acerto(request.user)
+        ctx.update(divididas=divididas, outro=o, saldo=saldo, abs_saldo=abs(saldo),
+                   voce_pagou=pagou[request.user.pk], outro_pagou=pagou[o and o.pk])
+    return render(request, "financas/contas.html", ctx)
 
 
 @require_POST
@@ -120,19 +151,9 @@ def lancamento_apagar(request, pk):
     return redirect("/financas/")
 
 
-def _mes_ano(ano, mes, delta):
-    n = ano * 12 + mes - 1 + delta
-    return n // 12, n % 12 + 1
-
-
 def fatura(request, pk):
     c = obter_visivel(Conta.objects.filter(tipo=Conta.Tipo.CARTAO), request.user, pk=pk)
-    try:
-        ano, mes = int(request.GET["ano"]), int(request.GET["mes"])
-        if not (1 <= mes <= 12 and 2 <= ano <= 9998):
-            raise ValueError
-    except (KeyError, ValueError):
-        ano, mes = fatura_atual(c, timezone.localdate())
+    ano, mes = _ano_mes(request, fatura_atual(c, timezone.localdate()))
     ini, fim = periodo_fatura(c, ano, mes)
     abas = [(a, m, a == ano and m == mes, MESES_LONGOS[m - 1].capitalize()) for a, m in (_mes_ano(ano, mes, d) for d in (-1, 0, 1))]
     return render(request, "financas/cartao.html", {
