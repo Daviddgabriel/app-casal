@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if i %}Editar ideia{% else %}Nova ideia{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if i %}Editar ideia{% else %}Nova ideia{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/desejos/">Cancelar</a></div></form>
+{% if i and i.dono_id == request.user.pk %}
+<form method="post" action="/desejos/{{ i.pk }}/apagar/" onsubmit="return confirm('Apagar esta ideia?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}

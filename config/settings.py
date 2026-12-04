@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "metas",
     "estudos",
     "fitness",
+    "desejos",
     "projetos",
     "futuro",
     "lembretes",
