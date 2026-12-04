@@ -16,7 +16,8 @@ Agenda → Metas → Investimentos → Projetos → Futuro. Agenda primeiro porq
 - Compromisso: título, data, hora (opcional = dia inteiro), local (opcional), visibilidade, "quem vai" (eu / ela / os dois; só em casal/casa).
 - Aviso opcional (na hora, 15 min, 1 h, 1 dia antes): reaproveita o agendador e o push genérico dos lembretes ("Você tem um compromisso"), para o dono (pessoal) ou os dois (casal/casa).
 - Tela: faixa da semana (7 dias, setas para semana anterior/seguinte) + lista dos dias com compromisso; Início ganha os compromissos de hoje no card "Hoje".
-- Sem repetição e sem sincronizar com Google Agenda (fica para depois, se pedirem).
+- Sem repetição.
+- **Google Agenda (pedido do David, 03/12: "usamos a agenda do google, quero que apareça lá também")**: só ida, D&D → Google. Cada um conecta a própria conta Google (OAuth, uma vez); o app cria uma agenda secundária "D&D" na conta e só mexe nela (escopo `calendar.app.created`). Pessoal → agenda do dono; casal/casa → agenda de quem vai. Criar/editar/apagar no D&D reflete no Google pelo worker (até ~1 min), com o aviso escolhido virando lembrete do próprio Google. O que é criado direto no Google não volta para o D&D. Título, horário e local passam a ficar no Google: terceiro serviço com dados do casal, aceito pelo David. Credencial OAuth (Google Cloud, grátis) criada pelo David; chaves no `.env`.
 
 **Metas**
 - Meta: título, alvo numérico, unidade (livros, km, aulas, R$…), valor atual, prazo (opcional), visibilidade. Progresso = atual ÷ alvo.
@@ -43,7 +44,7 @@ Agenda → Metas → Investimentos → Projetos → Futuro. Agenda primeiro porq
 
 ## Não-objetivos
 
-Gráficos de evolução, cotação automática de investimentos, repetição de compromissos, sincronizar calendário externo, anexos (fotos) fora das anotações.
+Gráficos de evolução, cotação automática de investimentos, repetição de compromissos, trazer do Google para o D&D, anexos (fotos) fora das anotações.
 
 ## Verificação
 
