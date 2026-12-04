@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% load formato perfil %}
+{% block titulo %}{{ v.titulo }} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{{ v.titulo }}{% endblock %}
+{% block sub %}<p class="sub"><a href="/viagens/" style="color:var(--link)">‹ Viagens</a>{% if v.descricao %} · {{ v.descricao }}{% endif %}</p>{% endblock %}
+{% block acao_topo %}<a class="btn btn2" href="/viagens/{{ v.pk }}/editar/" style="min-height:40px;padding:0 12px">Editar</a>{% endblock %}
+{% block conteudo %}
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="card" style="gap:2px;padding:10px"><span class="mut">Custo</span><b class="amt">{% if v.custo is not None %}{{ v.custo|brl }}{% else %}—{% endif %}</b></div>
+<div class="card" style="gap:2px;padding:10px"><span class="mut">Época</span><b>{{ v.epoca|default:"—" }}</b></div>
+<div class="card" style="gap:2px;padding:10px"><span class="mut">Guardado</span><b class="amt">{% if guardado is not None %}{{ guardado|brl }}{% else %}—{% endif %}</b></div></div>
+<div class="card" style="gap:6px"><p class="ct">Prós</p>{% for p in pros %}<div class="li"><span class="pos" style="font-weight:800;width:14px">+</span><span class="sp">{{ p.texto }}</span>{% avatar p.autor 18 %}{% if p.pode_apagar %}<form method="post" action="/viagens/ponto/{{ p.pk }}/apagar/">{% csrf_token %}<button class="mut" aria-label="Apagar" style="background:none;border:0;cursor:pointer;font:inherit">×</button></form>{% endif %}</div>{% empty %}<span class="mut">Nenhum ainda.</span>{% endfor %}</div>
+<div class="card" style="gap:6px"><p class="ct">Contras</p>{% for p in contras %}<div class="li"><span class="neg" style="font-weight:800;width:14px">−</span><span class="sp">{{ p.texto }}</span>{% avatar p.autor 18 %}{% if p.pode_apagar %}<form method="post" action="/viagens/ponto/{{ p.pk }}/apagar/">{% csrf_token %}<button class="mut" aria-label="Apagar" style="background:none;border:0;cursor:pointer;font:inherit">×</button></form>{% endif %}</div>{% empty %}<span class="mut">Nenhum ainda.</span>{% endfor %}</div>
+<form method="post" action="/viagens/{{ v.pk }}/ponto/" class="card" style="gap:8px">{% csrf_token %}
+<input class="in" name="texto" maxlength="200" required placeholder="Um ponto a favor ou contra">
+<div class="row"><button class="btn" name="pro" value="1">+ Pró</button><button class="btn btn2" name="pro" value="">− Contra</button></div></form>
+<div class="card" style="gap:8px"><div class="row"><span class="sp"><b>{{ v.v.texto }}</b></span>{% include "core/_votos.html" with v=v.v %}</div>
+<div class="row">{% if v.situacao != "feita" %}<form method="post" action="/viagens/{{ v.pk }}/quero/">{% csrf_token %}<button class="btn btn2">{% if quero %}Não quero mais{% else %}Quero{% endif %}</button></form>{% endif %}
+{% if v.situacao == "ideia" and v.v.os_dois %}<form method="post" action="/viagens/{{ v.pk }}/situacao/">{% csrf_token %}<input type="hidden" name="para" value="decidida"><button class="btn">Decidir: vamos</button></form>{% endif %}
+{% if v.situacao == "decidida" %}<form method="post" action="/viagens/{{ v.pk }}/situacao/">{% csrf_token %}<input type="hidden" name="para" value="feita"><button class="btn">Feita</button></form>{% endif %}</div></div>
+{% endblock %}

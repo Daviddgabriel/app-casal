@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}Viagens · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Viagens{% endblock %}
+{% block sub %}<p class="sub">Para onde queremos ir</p>{% endblock %}
+{% block acao_topo %}<a class="btn" href="/viagens/novo/" style="min-height:40px;padding:0 12px">+ Viagem</a>{% endblock %}
+{% block conteudo %}
+{% include "core/_abas.html" %}
+{% for v in viagens %}<a href="/viagens/{{ v.pk }}/" class="card" style="gap:8px;text-decoration:none;color:inherit"><div class="row"><b class="sp" style="font-size:16px">{{ v.titulo }}</b>{% include "core/_votos.html" with v=v.v %}</div>
+{% if v.dias or v.epoca or v.descricao %}<span class="mut">{% if v.dias %}{{ v.dias }} dias{% endif %}{% if v.dias and v.epoca %} · {% endif %}{{ v.epoca }}{% if v.descricao %}{% if v.dias or v.epoca %} · {% endif %}{{ v.descricao }}{% endif %}</span>{% endif %}
+<div class="row">{% if v.custo is not None %}<span class="amt">{{ v.custo|brl }}</span>{% endif %}<span class="sp"></span><span class="tag" style="background:var(--seg);color:var(--pos)">{{ v.pros }} prós</span><span class="tag c">{{ v.contras }} contras</span></div></a>
+{% empty %}<div class="card"><span class="mut">Nenhuma viagem aqui.</span></div>{% endfor %}
+{% endblock %}

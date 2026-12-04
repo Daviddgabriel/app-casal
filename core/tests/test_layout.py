@@ -24,8 +24,9 @@ class LayoutTest(TestCase):
 
     def test_nav_tem_as_cinco_entradas(self):
         r = self.client.get("/tudo/")
-        for t in ("Início", "Finanças", "Lembretes", "Tudo", 'aria-label="Nova anotação"', "em breve"):
+        for t in ("Início", "Finanças", "Lembretes", "Tudo", 'aria-label="Nova anotação"', "/viagens/"):
             self.assertContains(r, t)
+        self.assertNotContains(r, "em breve")
 
     def test_tudo_sair_e_post(self):
         self.assertContains(self.client.get("/tudo/"), 'action="/sair/"')

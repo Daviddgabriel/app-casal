@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if v %}Editar viagem{% else %}Nova viagem{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if v %}Editar viagem{% else %}Nova viagem{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="{% if v %}/viagens/{{ v.pk }}/{% else %}/viagens/{% endif %}">Cancelar</a></div></form>
+{% if v and v.dono_id == request.user.pk %}
+<form method="post" action="/viagens/{{ v.pk }}/apagar/" onsubmit="return confirm('Apagar esta viagem?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}

@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "estudos",
     "fitness",
     "desejos",
+    "viagens",
     "projetos",
     "futuro",
     "lembretes",
