@@ -141,6 +141,7 @@ def sincronizar_pendentes():
                 conta = contas.get(ev.usuario_id)
                 ok &= bool(conta) and _com_conta(conta, tokens, lambda t: _apagar(ev, conta, t))
             if ok:
-                Compromisso.objects.filter(pk=c.pk).update(google_pendente=False)  # update: save() religaria
+                # update: save() religaria; condicionado a não ter sido editado durante o envio
+                Compromisso.objects.filter(pk=c.pk, atualizado_em=c.atualizado_em).update(google_pendente=False)
     except Exception:
         log.exception("Falha ao sincronizar com o Google")

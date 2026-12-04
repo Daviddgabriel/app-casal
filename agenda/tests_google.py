@@ -106,6 +106,10 @@ class Google(TestCase):
             self.client.post("/agenda/google/desconectar/")
         self.assertEqual((ContaGoogle.objects.count(), EventoGoogle.objects.count(), g.chamadas), (0, 0, []))
 
+    def test_agenda_tem_link_do_google_no_topo(self):
+        self.client.force_login(self.a)
+        self.assertContains(self.client.get("/agenda/"), 'href="/agenda/google/"')
+
     def test_tela_mostra_estados(self):
         self.client.force_login(self.a)
         self.assertContains(self.client.get("/agenda/google/"), "Conectar")
@@ -180,6 +184,20 @@ class Google(TestCase):
             sincronizar_pendentes()
         self.assertEqual([x[:2] for x in g.chamadas], [("DELETE", f"/calendars/aga/events/{eid}")])
         self.assertFalse(EventoGoogle.objects.exists())
+
+    def test_edicao_durante_o_envio_continua_pendente(self):
+        self.conta(self.a, agenda_id="ag")
+        c = self.criar(quem_vai="dono")
+        falso = FalsoGoogle()
+        orig = falso.request
+
+        def req(metodo, url, **kw):
+            Compromisso.objects.get(pk=c.pk).save()  # alguém edita enquanto o Google responde
+            return orig(metodo, url, **kw)
+        falso.request = req
+        with falso:
+            sincronizar_pendentes()
+        self.assertTrue(Compromisso.objects.get(pk=c.pk).google_pendente)
 
     def test_agenda_apagada_no_google_e_recriada(self):
         self.conta(self.a, agenda_id="velha")
