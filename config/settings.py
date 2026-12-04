@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "agenda",
     "investimentos",
     "metas",
+    "estudos",
     "projetos",
     "futuro",
     "lembretes",

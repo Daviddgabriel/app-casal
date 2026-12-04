@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if estudo %}Editar estudo{% else %}Novo estudo{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if estudo %}Editar estudo{% else %}Novo estudo{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/estudos/">Cancelar</a></div></form>
+{% if estudo and estudo.dono_id == request.user.pk %}
+<form method="post" action="/estudos/{{ estudo.pk }}/apagar/" onsubmit="return confirm('Apagar este estudo?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}

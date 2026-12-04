@@ -12,17 +12,13 @@ from agenda.forms import CompromissoForm
 from agenda.models import Compromisso, ContaGoogle
 from agenda.regras import destinatarios
 from core.acesso import obter_do_dono, obter_visivel, visiveis
+from core.datas import semana
 from core.models import Visibilidade
 
 ABAS = [("todos", "Todos"), ("meus", "Meus"), ("casal", "Casal"), ("casa", "Casa")]
 DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
 DIAS_LONGOS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
-
-
-def _semana(ref):
-    seg = ref - timedelta(days=ref.weekday())
-    return seg, seg + timedelta(days=6), seg - timedelta(days=7), seg + timedelta(days=7)
 
 
 def lista(request):
@@ -35,9 +31,9 @@ def lista(request):
     except (KeyError, ValueError):
         ref = hoje
     try:
-        seg, dom, anterior, proxima = _semana(ref)
+        seg, dom, anterior, proxima = semana(ref)
     except OverflowError:  # ?semana nos extremos do calendário
-        seg, dom, anterior, proxima = _semana(hoje)
+        seg, dom, anterior, proxima = semana(hoje)
     qs = visiveis(Compromisso.objects.filter(data__range=(seg, dom)), request.user)
     if aba == "meus":
         qs = qs.filter(dono=request.user, visibilidade=Visibilidade.PESSOAL)
