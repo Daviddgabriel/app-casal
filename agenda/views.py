@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 import secrets
 
@@ -12,7 +12,7 @@ from agenda.forms import CompromissoForm
 from agenda.models import Compromisso, ContaGoogle
 from agenda.regras import destinatarios
 from core.acesso import obter_do_dono, obter_visivel, visiveis
-from core.datas import semana
+from core.datas import semana_do_pedido
 from core.models import Visibilidade
 
 ABAS = [("todos", "Todos"), ("meus", "Meus"), ("casal", "Casal"), ("casa", "Casa")]
@@ -26,14 +26,7 @@ def lista(request):
     if aba not in dict(ABAS):
         aba = "todos"
     hoje = timezone.localdate()
-    try:
-        ref = date.fromisoformat(request.GET["semana"])
-    except (KeyError, ValueError):
-        ref = hoje
-    try:
-        seg, dom, anterior, proxima = semana(ref)
-    except OverflowError:  # ?semana nos extremos do calendário
-        seg, dom, anterior, proxima = semana(hoje)
+    seg, dom, anterior, proxima = semana_do_pedido(request)
     qs = visiveis(Compromisso.objects.filter(data__range=(seg, dom)), request.user)
     if aba == "meus":
         qs = qs.filter(dono=request.user, visibilidade=Visibilidade.PESSOAL)
@@ -78,7 +71,9 @@ def apagar(request, pk):
 
 def google(request):
     return render(request, "agenda/google.html", {
-        "nav": "tudo", "configurado": g.configurado(), "conta": ContaGoogle.objects.filter(usuario=request.user).first()})
+        "nav": "tudo", "configurado": g.configurado(), "conta": ContaGoogle.objects.filter(usuario=request.user).first(),
+        # o Google só aceita voltar para https ou para localhost: pelo celular no Wi-Fi não conecta
+        "so_pelo_pc": not request.is_secure() and request.get_host().split(":")[0] not in ("localhost", "127.0.0.1")})
 
 
 def google_conectar(request):

@@ -67,6 +67,14 @@ class Google(TestCase):
               "hora": time(15, 30), "local": "Centro", "quem_vai": "ambos", **kw}
         return Compromisso.objects.create(**kw)
 
+    @override_settings(GOOGLE_CLIENT_ID="id", GOOGLE_CLIENT_SECRET="segredo")
+    def test_dica_de_conectar_pelo_pc_so_fora_do_localhost(self):
+        self.client.force_login(self.a)
+        dica = "conecte pelo navegador do computador"
+        self.assertContains(self.client.get("/agenda/google/", HTTP_HOST="192.168.15.46:8090"), dica)
+        self.assertNotContains(self.client.get("/agenda/google/", HTTP_HOST="localhost:8090"), dica)
+        self.assertNotContains(self.client.get("/agenda/google/", HTTP_HOST="192.168.15.46:8090", HTTP_X_FORWARDED_PROTO="https"), dica)
+
     def test_conectar_redireciona_para_google_com_escopo_e_state(self):
         self.client.force_login(self.a)
         r = self.client.get("/agenda/google/conectar/")

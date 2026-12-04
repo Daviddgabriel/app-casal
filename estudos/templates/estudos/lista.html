@@ -13,7 +13,7 @@
 {% if e.proximo %}<span class="mut">{{ e.proximo }}</span>{% endif %}
 <div class="row" style="gap:8px;flex-wrap:wrap">
 <form method="post" action="/estudos/{{ e.pk }}/sessao/" class="row" style="gap:6px">{% csrf_token %}<input class="in" name="data" type="date" value="{{ hoje|date:'Y-m-d' }}" aria-label="Data" style="width:140px"><input class="in" name="minutos" type="number" min="1" max="1440" placeholder="min" aria-label="Minutos" style="width:70px"><button class="btn btn2" style="min-height:36px;padding:0 12px">+ Sessão</button></form>
-{% if e.unidade|lower|cut:" " != "h" %}<form method="post" action="/estudos/{{ e.pk }}/progresso/" class="row" style="gap:6px">{% csrf_token %}<input class="in" name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="valor" aria-label="Valor" style="width:90px"><button class="btn btn2" name="modo" value="somar" style="min-height:36px;padding:0 12px">+</button><button class="btn btn2" name="modo" value="definir" style="min-height:36px;padding:0 12px">definir</button></form>{% endif %}
+{% if not e.em_horas %}<form method="post" action="/estudos/{{ e.pk }}/progresso/" class="row" style="gap:6px">{% csrf_token %}<input class="in" name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="valor" aria-label="Valor" style="width:90px"><button class="btn btn2" name="modo" value="somar" style="min-height:36px;padding:0 12px">+</button><button class="btn btn2" name="modo" value="definir" style="min-height:36px;padding:0 12px">definir</button></form>{% endif %}
 </div></div>
 {% empty %}<div class="card"><span class="mut">Nenhum estudo ainda.</span></div>{% endfor %}
 {% endblock %}

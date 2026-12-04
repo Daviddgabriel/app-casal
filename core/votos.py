@@ -12,7 +12,7 @@ def resumo(obj):
     if os_dois:
         texto = "Os dois querem"
     elif quem:
-        texto = f"Só {quem[0].first_name} quis"
+        texto = f"Só {quem[0].first_name or quem[0].username} quis"
     else:
         texto = "Ninguém marcou ainda"
     return {"itens": itens, "os_dois": os_dois, "texto": texto}

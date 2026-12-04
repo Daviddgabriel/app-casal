@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from core.testes_privacidade import PrivacidadeMixin
@@ -23,12 +24,11 @@ class IdeiaPrivacidade(PrivacidadeMixin, TestCase):
         return f"/desejos/{obj.pk}/apagar/"
 
 
-class IdeiaFluxo(PrivacidadeMixin, TestCase):
-    url_lista = "/desejos/"
-    criar = IdeiaPrivacidade.criar
-    urls_do_objeto = IdeiaPrivacidade.urls_do_objeto
-    texto = IdeiaPrivacidade.texto
-    url_apagar = IdeiaPrivacidade.url_apagar
+class IdeiaFluxo(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.a = User.objects.create_user("a", password="x" * 12, first_name="A")
+        self.b = User.objects.create_user("b", password="x" * 12, first_name="B")
 
     def nova(self):
         return Ideia.objects.create(dono=self.a, visibilidade="casal", titulo="Caiaque")

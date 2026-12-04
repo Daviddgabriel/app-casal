@@ -13,8 +13,13 @@ class Estudo(Conteudo):
     atual = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     proximo = models.CharField(max_length=200, blank=True)
 
+    @property
+    def em_horas(self):
+        """Unidade "h": o progresso vem das sessões, não do "+ / definir"."""
+        return self.unidade.strip().lower() == "h"
+
     def feito(self) -> Decimal:
-        if self.unidade.strip().lower() == "h":
+        if self.em_horas:
             minutos = self.sessoes.aggregate(t=models.Sum("minutos"))["t"] or 0
             return (Decimal(minutos) / 60).quantize(Decimal("0.1"))
         return self.atual

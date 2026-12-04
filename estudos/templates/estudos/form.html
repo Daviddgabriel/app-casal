@@ -5,6 +5,10 @@
 <form method="post" class="card">{% csrf_token %}
 {{ form.as_p }}
 <div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/estudos/">Cancelar</a></div></form>
+{% if sessoes %}<div class="card"><p class="ct">Últimas sessões</p>
+{% for s in sessoes %}<div class="li"><span class="sp">{{ s.data|date:"d/m/Y" }}</span><span class="amt">{{ s.minutos }} min</span>
+<form method="post" action="/estudos/sessao/{{ s.pk }}/apagar/" onsubmit="return confirm('Apagar esta sessão?')" style="margin:0">{% csrf_token %}<button class="btn btn2" style="min-height:32px;padding:0 10px" aria-label="Apagar sessão de {{ s.data|date:'d/m' }}">×</button></form></div>{% endfor %}
+</div>{% endif %}
 {% if estudo and estudo.dono_id == request.user.pk %}
 <form method="post" action="/estudos/{{ estudo.pk }}/apagar/" onsubmit="return confirm('Apagar este estudo?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
 {% endblock %}
