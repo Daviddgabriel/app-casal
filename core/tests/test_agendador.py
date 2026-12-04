@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from agenda.models import Compromisso
 from contas_pagar.models import ContaPagar
 from core.agendador import rodar_uma_vez
 from core.models import InscricaoPush
@@ -13,6 +14,31 @@ from lembretes import push
 from lembretes.models import Lembrete
 
 User = get_user_model()
+
+
+class AvisoCompromisso(TestCase):
+    def setUp(self):
+        from datetime import date, time
+        self.a = User.objects.create_user("a", password="x" * 12)
+        self.b = User.objects.create_user("b", password="x" * 12)
+        self.c = Compromisso.objects.create(dono=self.a, visibilidade="casal", titulo="x", data=date(2026, 12, 10),
+                                            hora=time(15, 30), aviso_min=0)
+
+    def test_aviso_na_hora_dispara(self):
+        with mock.patch("core.agendador.push.enviar") as env:
+            rodar_uma_vez(self.c.aviso_em + timedelta(seconds=30))
+        self.assertEqual(env.call_count, 2)  # casal, quem_vai ambos
+
+    def test_nao_avisa_se_passou_da_tolerancia(self):
+        with mock.patch("core.agendador.push.enviar") as env:
+            rodar_uma_vez(self.c.aviso_em + timedelta(minutes=30))
+        env.assert_not_called()
+
+    def test_falha_num_bloco_nao_pula_os_outros(self):
+        with mock.patch("core.agendador._lembretes", side_effect=RuntimeError), \
+                mock.patch("core.agendador.push.enviar") as env:
+            rodar_uma_vez(self.c.aviso_em + timedelta(seconds=30))
+        self.assertEqual(env.call_count, 2)
 
 
 class Agendador(TestCase):

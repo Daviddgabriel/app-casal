@@ -76,6 +76,11 @@ class Agenda(TestCase):
         env.assert_not_called()
         self.assertIsNotNone(Compromisso.objects.get(pk=c.pk).avisado_em)
 
+    def test_semana_fora_do_calendario_nao_quebra(self):
+        self.client.force_login(self.a)
+        for s in ("0001-01-01", "9999-12-31", "lixo"):
+            self.assertEqual(self.client.get(f"/agenda/?semana={s}").status_code, 200, s)
+
     def test_dia_inteiro_aviso_base_8h(self):
         c = self.criar(hora=None, aviso_min=60)
         self.assertEqual(c.aviso_em, datetime(2026, 12, 10, 7, 0, tzinfo=SP))

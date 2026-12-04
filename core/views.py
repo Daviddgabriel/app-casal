@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db.models import F
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView, PasswordChangeView
 from django import forms
@@ -51,7 +52,7 @@ def inicio(request):
         "saudacao": f"{saudacao}, {request.user.first_name}",
         "hoje": data_longa(hoje),
         "lembretes": lembretes,
-        "compromissos": visiveis(Compromisso.objects.filter(data=hoje), request.user).order_by("hora"),
+        "compromissos": visiveis(Compromisso.objects.filter(data=hoje), request.user).order_by(F("hora").asc(nulls_first=True)),
         "contas": vencendo(request.user, hoje),
         "mes": data_longa(hoje).split(" de ")[1].capitalize(),
         "minhas": _cartao(request.user, "minhas", hoje.year, hoje.month),

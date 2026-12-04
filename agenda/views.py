@@ -20,6 +20,11 @@ DIAS_LONGOS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Dom
 MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
 
 
+def _semana(ref):
+    seg = ref - timedelta(days=ref.weekday())
+    return seg, seg + timedelta(days=6), seg - timedelta(days=7), seg + timedelta(days=7)
+
+
 def lista(request):
     aba = request.GET.get("aba", "todos")
     if aba not in dict(ABAS):
@@ -29,8 +34,10 @@ def lista(request):
         ref = date.fromisoformat(request.GET["semana"])
     except (KeyError, ValueError):
         ref = hoje
-    seg = ref - timedelta(days=ref.weekday())
-    dom = seg + timedelta(days=6)
+    try:
+        seg, dom, anterior, proxima = _semana(ref)
+    except OverflowError:  # ?semana nos extremos do calendário
+        seg, dom, anterior, proxima = _semana(hoje)
     qs = visiveis(Compromisso.objects.filter(data__range=(seg, dom)), request.user)
     if aba == "meus":
         qs = qs.filter(dono=request.user, visibilidade=Visibilidade.PESSOAL)
@@ -44,7 +51,7 @@ def lista(request):
              "hoje": seg + timedelta(days=i) == hoje, "itens": por_dia.get(seg + timedelta(days=i), [])} for i in range(7)]
     return render(request, "agenda/lista.html", {
         "nav": "tudo", "abas": ABAS, "ativa": aba, "dias": dias, "mes": f"{MESES[seg.month - 1]} {seg.year}",
-        "anterior": seg - timedelta(days=7), "proxima": seg + timedelta(days=7), "semana": seg.isoformat(),
+        "anterior": anterior, "proxima": proxima, "semana": seg.isoformat(),
     })
 
 

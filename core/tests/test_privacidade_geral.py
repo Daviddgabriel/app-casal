@@ -5,14 +5,20 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
+from agenda.models import Compromisso
 from contas_pagar.models import ContaPagar
 from financas.models import Conta, Divisao, Lancamento
+from futuro.models import Plano
+from investimentos.models import Investimento
 from lembretes.models import Lembrete
+from metas.models import Meta
 from notas.models import Nota
 from pluggy.models import ConexaoPluggy
+from projetos.models import Projeto
 
 TELAS = ["/", "/tudo/", "/notas/", "/lembretes/", "/contas/", "/financas/", "/financas/?aba=minhas",
-         "/financas/?aba=casal", "/financas/?aba=casa", "/financas/conexoes/"]
+         "/financas/?aba=casal", "/financas/?aba=casa", "/financas/conexoes/", "/agenda/", "/investimentos/", "/investimentos/?aba=casal",
+         "/metas/", "/metas/?aba=casal", "/projetos/", "/futuro/"]
 
 
 class PrivacidadeGeral(TestCase):
@@ -29,7 +35,13 @@ class PrivacidadeGeral(TestCase):
             ContaPagar.objects.create(descricao=f"pagar-{vis}", valor=10, vencimento=hoje, **kw)
             c = Conta.objects.create(nome=f"conta-{vis}", **kw)
             Lancamento.objects.create(conta=c, tipo="saida", valor=5, descricao=f"lanc-{vis}", criado_por=self.a)
-            lista += [f"nota-{vis}", f"lembrete-{vis}", f"pagar-{vis}", f"conta-{vis}", f"lanc-{vis}"]
+            Compromisso.objects.create(titulo=f"agenda-{vis}", data=hoje, **kw)
+            Investimento.objects.create(nome=f"invest-{vis}", **kw)
+            Meta.objects.create(titulo=f"meta-{vis}", alvo=10, **kw)
+            Projeto.objects.create(titulo=f"projeto-{vis}", **kw)
+            Plano.objects.create(titulo=f"plano-{vis}", ano=hoje.year, **kw)
+            lista += [f"nota-{vis}", f"lembrete-{vis}", f"pagar-{vis}", f"conta-{vis}", f"lanc-{vis}",
+                      f"agenda-{vis}", f"invest-{vis}", f"meta-{vis}", f"projeto-{vis}", f"plano-{vis}"]
         ConexaoPluggy.objects.create(dono=self.a, item_id="item-pluggy-de-ana")
         # gasto dividido numa conta pessoal: o outro vê o gasto e o acerto, nunca a conta
         c = Conta.objects.create(dono=self.a, visibilidade="pessoal", nome="conta-oculta-da-ana")

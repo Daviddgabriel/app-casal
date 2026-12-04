@@ -260,6 +260,37 @@ class Google(TestCase):
         self.assertEqual(ContaGoogle.objects.get().erro, "")
         self.assertTrue(Compromisso.objects.get(pk=c.pk).google_pendente)
 
+    def test_rede_fora_chama_o_token_uma_vez_por_conta_na_rodada(self):
+        import requests
+        self.conta(self.a)
+        self.conta(self.b)
+        for i in range(4):
+            self.criar(titulo=f"c{i}")
+        with mock.patch("agenda.google.requests.post", side_effect=requests.Timeout) as post:
+            sincronizar_pendentes()
+        self.assertEqual(post.call_count, 2)
+        self.assertEqual(Compromisso.objects.filter(google_pendente=True).count(), 4)
+
+    def test_virar_pessoal_apaga_no_google_do_outro(self):
+        self.conta(self.a, agenda_id="aga")
+        self.conta(self.b, agenda_id="agb")
+        c = self.criar()
+        with FalsoGoogle():
+            sincronizar_pendentes()
+        eb = EventoGoogle.objects.get(compromisso=c, usuario=self.b).google_id
+        c.visibilidade = "pessoal"
+        c.save()
+        with FalsoGoogle() as g:
+            sincronizar_pendentes()
+        self.assertEqual([x[:2] for x in g.de("DELETE")], [("DELETE", f"/calendars/agb/events/{eb}")])
+        self.assertFalse(EventoGoogle.objects.filter(usuario=self.b).exists())
+        self.assertTrue(EventoGoogle.objects.filter(usuario=self.a).exists())
+
+    def test_conectar_atras_de_proxy_https_gera_redirect_https(self):
+        self.client.force_login(self.a)
+        r = self.client.get("/agenda/google/conectar/", HTTP_X_FORWARDED_PROTO="https")
+        self.assertTrue(parse_qs(urlparse(r["Location"]).query)["redirect_uri"][0].startswith("https://"))
+
     def test_usuario_nao_conectado_e_ignorado(self):
         self.conta(self.a, agenda_id="ag")
         c = self.criar()  # ambos, mas só A conectou

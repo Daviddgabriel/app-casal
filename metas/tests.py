@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.test import TestCase
+from django.utils import timezone
 
 from core.testes_privacidade import PrivacidadeMixin
 from investimentos.models import Investimento
@@ -16,7 +17,7 @@ class MetaPrivacidade(PrivacidadeMixin, TestCase):
     def urls_do_objeto(self, obj):
         return [("get", f"/metas/{obj.pk}/editar/"), ("post", f"/metas/{obj.pk}/editar/"),
                 ("post", f"/metas/{obj.pk}/apagar/"), ("post", f"/metas/{obj.pk}/progresso/"),
-                ("post", f"/metas/{obj.pk}/concluir/")]
+                ("post", f"/metas/{obj.pk}/concluir/"), ("post", f"/metas/{obj.pk}/reabrir/")]
 
     def texto(self, obj):
         return obj.titulo
@@ -112,6 +113,13 @@ class MetaPrivacidade(PrivacidadeMixin, TestCase):
         self.client.post(f"/metas/{m.pk}/concluir/")
         self.assertNotContains(self.client.get("/metas/"), "Feita")
         self.assertContains(self.client.get("/metas/?concluidas=1"), "Feita")
+
+    def test_reabrir_volta_para_a_lista_ativa(self):
+        m = self.meta(titulo="Feita", concluida_em=timezone.now())
+        self.client.force_login(self.a)
+        self.assertContains(self.client.get("/metas/?concluidas=1"), "reabrir")
+        self.client.post(f"/metas/{m.pk}/reabrir/")
+        self.assertContains(self.client.get("/metas/"), "Feita")
 
     def test_b_atualiza_progresso_de_meta_casal_mas_nao_muda_visibilidade(self):
         m = self.meta(visibilidade="casal")

@@ -5,6 +5,11 @@
 <form method="post" class="card">{% csrf_token %}
 {{ form.as_p }}
 <div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/agenda/">Cancelar</a></div></form>
+<script>
+(function(){var v=document.getElementById("id_visibilidade"),q=document.getElementById("id_quem_vai");if(!v||!q)return;
+var p=q.closest("p");function f(){p.hidden=v.value==="pessoal"}
+v.addEventListener("change",f);f()})();
+</script>
 {% if c and c.dono_id == request.user.pk %}
 <form method="post" action="/agenda/{{ c.pk }}/apagar/" onsubmit="return confirm('Apagar este compromisso?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
 {% endblock %}

@@ -107,7 +107,7 @@ def _apagar(ev, conta, token):
 
 def _com_conta(conta, tokens, fn):
     """Roda fn(token); True se deu certo. Recusa do Google marca a conta; rede/5xx só tenta de novo."""
-    if conta.erro:
+    if conta.erro or tokens.get(conta.pk, 0) is None:  # None = falhou nesta rodada: não insiste
         return False
     try:
         if conta.pk not in tokens:
@@ -119,6 +119,7 @@ def _com_conta(conta, tokens, fn):
         conta.save(update_fields=["erro"])
     except Exception:
         log.exception("Falha ao sincronizar com o Google (%s)", conta.usuario)
+        tokens[conta.pk] = None
     return False
 
 

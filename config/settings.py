@@ -5,6 +5,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+# Tailscale/Cloudflare terminam o TLS: confia no X-Forwarded-Proto para build_absolute_uri gerar https
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "web", ".ts.net", "192.168.15.46"]  # IP do PC no Wi-Fi (provisório)
 CSRF_TRUSTED_ORIGINS = ["https://*.ts.net"]  # acesso pelo Tailscale (HTTPS no proxy, HTTP até o web)
 

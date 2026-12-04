@@ -13,7 +13,7 @@
 {% if ligados %}<span class="mut">ligada a: {% for i in ligados %}{{ i.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
 {% if not concluidas %}<div class="row" style="gap:8px;flex-wrap:wrap">
 {% if ligados is None %}<form method="post" action="/metas/{{ m.pk }}/progresso/" class="row" style="gap:6px">{% csrf_token %}<input class="in" name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="valor" aria-label="Valor" style="width:90px"><button class="btn btn2" name="modo" value="somar" style="min-height:36px;padding:0 12px">+</button><button class="btn btn2" name="modo" value="definir" style="min-height:36px;padding:0 12px">definir</button></form>{% endif %}
-<form method="post" action="/metas/{{ m.pk }}/concluir/">{% csrf_token %}<button class="btn" style="min-height:36px;padding:0 12px">concluir</button></form></div>{% endif %}</div>
+<form method="post" action="/metas/{{ m.pk }}/concluir/" onsubmit="return confirm('Concluir esta meta?')">{% csrf_token %}<button class="btn" style="min-height:36px;padding:0 12px">concluir</button></form></div>{% else %}<form method="post" action="/metas/{{ m.pk }}/reabrir/">{% csrf_token %}<button class="btn btn2" style="min-height:36px;padding:0 12px">reabrir</button></form>{% endif %}</div>
 {% empty %}<div class="card"><span class="mut">{% if concluidas %}Nenhuma meta concluída.{% else %}Nenhuma meta ainda.{% endif %}</span></div>{% endfor %}
 {% if concluidas %}<a class="mut" href="?aba={{ ativa }}">Voltar às metas</a>{% else %}<a class="mut" href="?aba={{ ativa }}&concluidas=1">Concluídas</a>{% endif %}
 {% endblock %}

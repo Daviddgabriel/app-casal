@@ -30,9 +30,10 @@ Abra http://127.0.0.1:8090 (só acessível neste computador).
 ## Google Agenda (só ida: D&D -> Google)
 1. console.cloud.google.com: crie um projeto e ative a **Google Calendar API**.
 2. Tela de consentimento OAuth: tipo **Externo**, em "Usuários de teste" coloque os dois e-mails.
-3. Credenciais > Criar credenciais > ID do cliente OAuth > **Aplicativo da Web**. Em "URIs de redirecionamento autorizados" adicione `http://localhost:8090/agenda/google/retorno/` e `http://192.168.15.46:8090/agenda/google/retorno/`.
+3. Credenciais > Criar credenciais > ID do cliente OAuth > **Aplicativo da Web**. Em "URIs de redirecionamento autorizados" adicione só `http://localhost:8090/agenda/google/retorno/` e, quando o domínio estiver no ar, `https://dd.galvao.app.br/agenda/google/retorno/` (o Google só aceita http em localhost; IP da rede não serve). Até o domínio existir, conecte pelo navegador do PC em `http://localhost:8090`: cada pessoa entra no D&D com o próprio usuário ali e conecta o próprio Google.
 4. Copie o ID e o segredo para `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` no `.env`; `docker compose up -d`.
 5. Em Tudo > Google Agenda, cada pessoa clica em Conectar. Os compromissos de quem vai passam para a agenda "D&D" do Google em até 1 minuto. Em modo de teste o Google pede para reconectar a cada 7 dias.
+6. "Desconectar" deixa a agenda "D&D" e os eventos antigos no seu Google (apague lá se quiser). Enquanto uma conta mostrar "reconectar", a agenda dela não é atualizada (nem remoções).
 
 ## Pendências para o David
 - **Push no navegador:** em Início, clique "Ativar avisos neste aparelho"; crie um lembrete para daqui a 2 minutos; a notificação deve mostrar só o texto genérico ("Você tem um lembrete"). Depois entre como a outra pessoa no mesmo navegador e confirme que o aparelho passa a receber os avisos dela.

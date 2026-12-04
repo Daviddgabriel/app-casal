@@ -80,3 +80,11 @@ def concluir(request, pk):
     meta.concluida_em = timezone.now()
     meta.save()
     return _volta(meta)
+
+
+@require_POST
+def reabrir(request, pk):
+    meta = obter_visivel(Meta.objects.all(), request.user, pk=pk)
+    meta.concluida_em = None
+    meta.save()
+    return _volta(meta)
