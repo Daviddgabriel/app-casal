@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if meta %}Editar meta{% else %}Nova meta{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if meta %}Editar meta{% else %}Nova meta{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/metas/">Cancelar</a></div></form>
+<script>
+(function(){var u=document.getElementById("id_unidade"),p=document.getElementById("id_investimentos");
+if(!u||!p)return;var w=p.closest("p");function t(){w.style.display=u.value.trim()==="R$"?"":"none"}u.addEventListener("input",t);t();})();
+</script>
+{% if meta and meta.dono_id == request.user.pk %}
+<form method="post" action="/metas/{{ meta.pk }}/apagar/" onsubmit="return confirm('Apagar esta meta?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}

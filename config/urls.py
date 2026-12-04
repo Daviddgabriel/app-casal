@@ -20,6 +20,7 @@ urlpatterns = [
     path("notas/", include("notas.urls")),
     path("agenda/", include("agenda.urls")),
     path("investimentos/", include("investimentos.urls")),
+    path("metas/", include("metas.urls")),
     path("lembretes/", include("lembretes.urls")),
     path("financas/conexoes/", include("pluggy.urls")),
     path("financas/", include("financas.urls")),

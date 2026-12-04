@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "notas",
     "agenda",
     "investimentos",
+    "metas",
     "lembretes",
     "financas",
     "contas_pagar",
