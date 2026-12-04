@@ -61,3 +61,11 @@ class ProgressoForm(forms.Form):
         if d.get("modo") == "somar" and d.get("valor") is not None and d["valor"] <= 0:
             self.add_error("valor", "Informe um valor maior que zero.")
         return d
+
+    def novo(self, atual):
+        """Novo valor do progresso, ou None se o form é inválido ou o resultado não cabe no banco (12 dígitos)."""
+        if not self.is_valid():
+            return None
+        v = self.cleaned_data["valor"]
+        novo = atual + v if self.cleaned_data["modo"] == "somar" else v
+        return novo if novo < 10 ** 10 else None

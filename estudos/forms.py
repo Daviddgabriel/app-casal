@@ -4,7 +4,6 @@ from django import forms
 from django.core.validators import MinValueValidator
 
 from estudos.models import Estudo, Sessao
-from metas.forms import ProgressoForm  # noqa: F401  (mesmo "somar/definir" das metas)
 
 
 class EstudoForm(forms.ModelForm):

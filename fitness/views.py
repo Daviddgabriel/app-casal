@@ -1,30 +1,18 @@
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
-from django.http import HttpResponseBadRequest
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from core.acesso import obter_do_dono, obter_visivel, visiveis
-from core.datas import semana
+from core.datas import semana_do_pedido
 from fitness.forms import PesagemForm, TreinoForm
 from fitness.models import Pesagem, Treino
 
 ABAS = [("minha", "Minha"), ("casal", "Casal")]
 DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
-
-
-def _semana(request):
-    hoje = timezone.localdate()
-    try:
-        ref = date.fromisoformat(request.GET["semana"])
-    except (KeyError, ValueError):
-        ref = hoje
-    try:
-        return semana(ref)
-    except OverflowError:  # ?semana nos extremos do calendário
-        return semana(hoje)
 
 
 def _aba(request):
@@ -38,7 +26,7 @@ def _volta(request, semana):
 
 def lista(request):
     aba = _aba(request)
-    seg, dom, anterior, proxima = _semana(request)
+    seg, dom, anterior, proxima = semana_do_pedido(request)
     qs = visiveis(Treino.objects.filter(data__range=(seg, dom)), request.user)
     if aba == "casal":
         qs = qs.exclude(visibilidade="pessoal")
@@ -101,7 +89,7 @@ def feito(request, pk):
 
 @require_POST
 def repetir(request):
-    seg, _, anterior, _ = _semana(request)
+    seg, _, anterior, _ = semana_do_pedido(request)
     meus = Treino.objects.filter(dono=request.user)
     for t in meus.filter(data__range=(anterior, seg - timedelta(days=1))):
         nova = t.data + timedelta(days=7)
@@ -114,7 +102,8 @@ def repetir(request):
 def peso(request):
     f = PesagemForm(request.POST)
     if not f.is_valid() or f.cleaned_data["data"] > timezone.localdate():
-        return HttpResponseBadRequest("Peso inválido")
+        messages.error(request, "Peso não salvo: use entre 20 e 400 kg e uma data até hoje.")
+        return redirect("/fitness/")
     f.instance.usuario = request.user
     f.save()
     return redirect("/fitness/")

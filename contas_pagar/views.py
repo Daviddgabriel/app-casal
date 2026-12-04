@@ -1,8 +1,8 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.contrib import messages
 from django.db.models import Sum
-from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -78,6 +78,7 @@ def paguei(request, pk):
     cp = obter_visivel(ContaPagar.objects.all(), request.user, pk=pk)
     form = PagueiForm(request.POST)
     if not form.is_valid():
-        return HttpResponseBadRequest("Dados inválidos")
+        messages.error(request, "Pagamento não registrado: confira a conta e a data.")
+        return redirect("/contas/")
     regras.pagar(cp, request.user, form.cleaned_data["conta"], form.cleaned_data["data"] or timezone.localdate())
     return redirect("/contas/")

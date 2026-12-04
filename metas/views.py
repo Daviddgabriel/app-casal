@@ -65,12 +65,14 @@ def _volta(meta):
 @require_POST
 def progresso(request, pk):
     meta = obter_visivel(Meta.objects.all(), request.user, pk=pk)
-    f = ProgressoForm(request.POST)
-    if meta.investimentos.exists() or not f.is_valid():
+    if meta.investimentos.exists():  # ligada a investimentos: o valor vem deles (a tela nem mostra os botões)
         return HttpResponseBadRequest("Valor inválido")
-    v = f.cleaned_data["valor"]
-    meta.atual = meta.atual + v if f.cleaned_data["modo"] == "somar" else v
-    meta.save()
+    novo = ProgressoForm(request.POST).novo(meta.atual)
+    if novo is None:
+        messages.error(request, "Valor não salvo: confira o número.")
+    else:
+        meta.atual = novo
+        meta.save()
     return _volta(meta)
 
 

@@ -144,6 +144,6 @@ class PesoTeste(PrivacidadeMixin, TestCase):
     def test_peso_com_data_futura_recusado(self):
         self.client.force_login(self.a)
         amanha = timezone.localdate() + timedelta(days=1)
-        r = self.client.post("/fitness/peso/", {"data": amanha.isoformat(), "kg": "70"})
-        self.assertEqual(r.status_code, 400)
+        r = self.client.post("/fitness/peso/", {"data": amanha.isoformat(), "kg": "70"}, follow=True)
+        self.assertContains(r, "Peso não salvo")
         self.assertFalse(Pesagem.objects.exists())

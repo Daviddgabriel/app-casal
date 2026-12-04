@@ -106,6 +106,13 @@ class Views(DoisUsuarios):
         self.client.force_login(self.a)
         self.assertEqual(self.client.get(f"/contas/{cp.pk}/paguei/").status_code, 405)
 
+    def test_paguei_invalido_avisa_e_nao_marca(self):
+        cp = criar(self.a, "casal")
+        self.client.force_login(self.a)
+        self.assertContains(self.client.post(f"/contas/{cp.pk}/paguei/", {"data": "abc"}, follow=True), "Pagamento não registrado")
+        cp.refresh_from_db()
+        self.assertIsNone(cp.pago_em)
+
     def test_paguei_post_marca_e_lanca(self):
         c = Conta.objects.create(dono=self.b, visibilidade="casa", nome="C")
         cp = criar(self.a, "casal")

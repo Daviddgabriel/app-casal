@@ -52,7 +52,7 @@ class MetaPrivacidade(PrivacidadeMixin, TestCase):
         self.client.force_login(self.a)
         for d in ({"modo": "somar", "valor": "0"}, {"modo": "somar", "valor": "-1"}, {"modo": "definir", "valor": "-1"},
                   {"modo": "x", "valor": "1"}, {"modo": "somar", "valor": "abc"}):
-            self.assertEqual(self.client.post(f"/metas/{m.pk}/progresso/", d).status_code, 400, d)
+            self.assertContains(self.client.post(f"/metas/{m.pk}/progresso/", d, follow=True), "Valor não salvo", msg_prefix=str(d))
         m.refresh_from_db()
         self.assertEqual(m.atual, 1)
 

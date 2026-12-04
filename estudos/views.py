@@ -1,14 +1,15 @@
 from datetime import timedelta
 
+from django.contrib import messages
 from django.db.models import Sum
-from django.http import HttpResponseBadRequest
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from core.acesso import obter_do_dono, obter_visivel, visiveis
 from core.datas import semana
-from estudos.forms import EstudoForm, ProgressoForm, SessaoForm
+from estudos.forms import EstudoForm, SessaoForm
+from metas.forms import ProgressoForm  # mesmo "somar/definir" das metas
 from estudos.models import Estudo, Sessao
 
 
@@ -41,7 +42,8 @@ def _salvar(request, estudo=None):
             obj.dono, obj.visibilidade = request.user, "pessoal"
         obj.save()
         return redirect("/estudos/")
-    return render(request, "estudos/form.html", {"nav": "tudo", "form": form, "estudo": estudo})
+    sessoes = estudo.sessoes.order_by("-data", "-id")[:20] if estudo else []
+    return render(request, "estudos/form.html", {"nav": "tudo", "form": form, "estudo": estudo, "sessoes": sessoes})
 
 
 def novo(request):
@@ -63,7 +65,8 @@ def sessao(request, pk):
     estudo = obter_visivel(Estudo.objects.all(), request.user, pk=pk)
     f = SessaoForm(request.POST)
     if not f.is_valid():
-        return HttpResponseBadRequest("Sessão inválida")
+        messages.error(request, "Sessão não salva: os minutos vão de 1 a 1440 e a data precisa ser válida.")
+        return redirect("/estudos/")
     f.instance.estudo = estudo
     f.save()
     return redirect("/estudos/")
@@ -72,10 +75,18 @@ def sessao(request, pk):
 @require_POST
 def progresso(request, pk):
     estudo = obter_visivel(Estudo.objects.all(), request.user, pk=pk)
-    f = ProgressoForm(request.POST)
-    if not f.is_valid():
-        return HttpResponseBadRequest("Valor inválido")
-    v = f.cleaned_data["valor"]
-    estudo.atual = estudo.atual + v if f.cleaned_data["modo"] == "somar" else v
-    estudo.save()
+    novo = ProgressoForm(request.POST).novo(estudo.atual)
+    if novo is None:
+        messages.error(request, "Valor não salvo: confira o número.")
+    else:
+        estudo.atual = novo
+        estudo.save()
     return redirect("/estudos/")
+
+
+@require_POST
+def sessao_apagar(request, pk):
+    s = get_object_or_404(Sessao, pk=pk)
+    obter_visivel(Estudo.objects.all(), request.user, pk=s.estudo_id)  # acesso pelo estudo: 404 se não for visível
+    s.delete()
+    return redirect(f"/estudos/{s.estudo_id}/editar/")
