@@ -4,6 +4,7 @@ from django.views.decorators.http import require_POST
 
 from core.acesso import obter_do_dono, obter_visivel, visiveis
 from core.models import Visibilidade
+from futuro.models import inicial_do_plano, ligar_ao_plano
 from projetos.forms import EtapaForm, ProjetoForm
 from projetos.models import Etapa, Projeto
 
@@ -26,12 +27,15 @@ def lista(request):
 
 
 def _salvar(request, projeto=None):
-    form = ProjetoForm(request.POST or None, instance=projeto, usuario=request.user)
+    form = ProjetoForm(request.POST or None, instance=projeto, usuario=request.user,
+        initial=None if projeto else inicial_do_plano(request))
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
         if projeto is None:
             obj.dono = request.user
         obj.save()
+        if projeto is None and ligar_ao_plano(request, obj, "projeto"):
+            return redirect("/futuro/")
         return redirect(f"/projetos/{obj.pk}/")
     return render(request, "projetos/form.html", {"nav": "tudo", "form": form, "projeto": projeto})
 

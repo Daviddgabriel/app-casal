@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from core.acesso import obter_do_dono, obter_visivel, visiveis
 from core.models import Visibilidade
+from futuro.models import inicial_do_plano, ligar_ao_plano
 from metas.forms import MetaForm, ProgressoForm
 from metas.models import Meta
 
@@ -29,13 +30,16 @@ def lista(request):
 
 
 def _salvar(request, meta=None):
-    form = MetaForm(request.POST or None, instance=meta, usuario=request.user)
+    form = MetaForm(request.POST or None, instance=meta, usuario=request.user,
+        initial=None if meta else inicial_do_plano(request))
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
         if meta is None:
             obj.dono = request.user
         obj.save()
         form.save_m2m()
+        if meta is None and ligar_ao_plano(request, obj, "meta"):
+            return redirect("/futuro/")
         return redirect("/metas/" + ("?aba=casal" if obj.visibilidade != "pessoal" else ""))
     return render(request, "metas/form.html", {"nav": "tudo", "form": form, "meta": meta})
 

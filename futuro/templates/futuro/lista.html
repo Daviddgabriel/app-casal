@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block titulo %}Futuro · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Futuro{% endblock %}
+{% block sub %}<p class="sub">Onde queremos chegar, juntos</p>{% endblock %}
+{% block acao_topo %}<a class="btn" href="/futuro/novo/" style="min-height:40px;padding:0 12px">+ Plano</a>{% endblock %}
+{% block conteudo %}
+{% for ano, planos in anos %}
+<div style="display:flex;gap:12px"><div style="width:52px;flex:none;font-weight:800;font-size:18px;padding-top:12px">{{ ano }}</div>
+<div class="card sp" style="gap:12px">
+{% for p, meta, projeto in planos %}
+<div style="display:flex;flex-direction:column;gap:6px">
+<div class="row"><a href="/futuro/{{ p.pk }}/editar/" class="sp" style="text-decoration:none;color:inherit"><b>{{ p.titulo }}</b>{% if p.descricao %}<br><span class="mut">{{ p.descricao }}</span>{% endif %}</a>{% if p.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% else %}<span class="tag c">Casal</span>{% endif %}</div>
+{% if meta %}<div class="row"><span class="mut sp">Meta: <a href="/metas/{{ meta.pk }}/editar/" style="color:inherit">{{ meta.titulo }}</a></span><span class="amt" style="font-size:13px">{{ meta.progresso }}%</span></div>
+<div class="bar"><i style="width:{{ meta.progresso }}%;background:{% if p.visibilidade == 'pessoal' %}#2F6BD8{% else %}#B8334B{% endif %}"></i></div>
+{% elif not p.meta_id %}<a class="btn btn2" href="/metas/nova/?plano={{ p.pk }}" style="min-height:36px;padding:0 12px">criar meta</a>{% endif %}
+{% if projeto %}{% with pr=projeto.progresso %}<div class="row"><span class="mut sp">Projeto: <a href="/projetos/{{ projeto.pk }}/" style="color:inherit">{{ projeto.titulo }}</a></span><span class="amt" style="font-size:13px">{{ pr.2 }}%</span></div>
+<div class="bar"><i style="width:{{ pr.2 }}%;background:{% if p.visibilidade == 'pessoal' %}#2F6BD8{% else %}#B8334B{% endif %}"></i></div>{% endwith %}
+{% elif not p.projeto_id %}<a class="btn btn2" href="/projetos/novo/?plano={{ p.pk }}" style="min-height:36px;padding:0 12px">criar projeto</a>{% endif %}
+</div>
+{% endfor %}
+</div></div>
+{% empty %}<div class="card"><span class="mut">Nenhum plano ainda.</span></div>{% endfor %}
+<div class="card" style="gap:6px"><b>Como um plano vira ação</b><span class="mut" style="font-size:13px">Cada plano pode gerar uma meta (com valor) e um projeto (com etapas). O plano mostra o andamento dos dois.</span></div>
+{% endblock %}
