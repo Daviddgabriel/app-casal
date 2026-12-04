@@ -2,7 +2,7 @@
 {% block titulo %}Fitness · {{ NOME_APP }}{% endblock %}
 {% block h1 %}Fitness{% endblock %}
 {% block sub %}<p class="sub">Semana de {{ seg|date:"d/m" }} a {{ dom|date:"d/m" }}</p>{% endblock %}
-{% block acao_topo %}<a class="btn" href="/fitness/novo/" style="min-height:40px;padding:0 12px">+ Treino</a>{% endblock %}
+{% block acao_topo %}<a class="btn" href="/fitness/novo/?aba={{ ativa }}" style="min-height:40px;padding:0 12px">+ Treino</a>{% endblock %}
 {% block conteudo %}
 {% include "core/_abas.html" %}
 <div class="row"><a class="btn btn2" href="?semana={{ anterior|date:'Y-m-d' }}&aba={{ ativa }}" aria-label="Semana anterior" style="min-height:36px;padding:0 14px">‹</a><span class="sp"></span><a class="btn btn2" href="?semana={{ proxima|date:'Y-m-d' }}&aba={{ ativa }}" aria-label="Próxima semana" style="min-height:36px;padding:0 14px">›</a></div>
