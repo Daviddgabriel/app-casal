@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import models
 
 from agenda.regras import inicio
@@ -31,3 +32,19 @@ class Compromisso(Conteudo):
         self.aviso_em = novo
         self.google_pendente = True  # qualquer edição precisa refletir no Google
         super().save(*args, **kw)
+
+
+class ContaGoogle(models.Model):
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    refresh_token = models.TextField()  # texto puro: o servidor é o PC do dono
+    agenda_id = models.CharField(max_length=300, blank=True)
+    erro = models.CharField(max_length=200, blank=True)  # preenchido quando o Google recusa: mostra "reconectar"
+
+
+class EventoGoogle(models.Model):
+    compromisso = models.ForeignKey(Compromisso, null=True, on_delete=models.SET_NULL)  # nulo = apagado, falta apagar no Google
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    google_id = models.CharField(max_length=300)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["compromisso", "usuario"], name="evento_google_unico")]

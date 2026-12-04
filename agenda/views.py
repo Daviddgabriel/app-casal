@@ -1,11 +1,15 @@
 from datetime import date, timedelta
 
+import secrets
+
+from django.http import HttpResponseBadRequest
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from agenda import google as g
 from agenda.forms import CompromissoForm
-from agenda.models import Compromisso
+from agenda.models import Compromisso, ContaGoogle
 from agenda.regras import destinatarios
 from core.acesso import obter_do_dono, obter_visivel, visiveis
 from core.models import Visibilidade
@@ -67,3 +71,36 @@ def editar(request, pk):
 def apagar(request, pk):
     obter_do_dono(Compromisso.objects.all(), request.user, pk=pk).delete()
     return redirect("/agenda/")
+
+
+def google(request):
+    return render(request, "agenda/google.html", {
+        "nav": "tudo", "configurado": g.configurado(), "conta": ContaGoogle.objects.filter(usuario=request.user).first()})
+
+
+def google_conectar(request):
+    if not g.configurado():
+        return redirect("/agenda/google/")
+    request.session["google_state"] = g.novo_state()
+    return redirect(g.url_de_autorizacao(request.build_absolute_uri("/agenda/google/retorno/"), request.session["google_state"]))
+
+
+def google_retorno(request):
+    esperado = request.session.pop("google_state", "")
+    if not esperado or not secrets.compare_digest(esperado, request.GET.get("state", "")):
+        return HttpResponseBadRequest("Pedido inválido. Volte e conecte de novo.")
+    if "code" not in request.GET:  # recusou na tela do Google
+        return redirect("/agenda/google/")
+    token = g.trocar_codigo(request.GET["code"], request.build_absolute_uri("/agenda/google/retorno/"))
+    if not token:
+        return HttpResponseBadRequest("O Google não deu a permissão. Volte e conecte de novo.")
+    ContaGoogle.objects.update_or_create(usuario=request.user, defaults={"refresh_token": token, "erro": ""})
+    Compromisso.objects.update(google_pendente=True)  # envia também o que já existia
+    return redirect("/agenda/google/")
+
+
+@require_POST
+def google_desconectar(request):
+    ContaGoogle.objects.filter(usuario=request.user).delete()
+    request.user.eventogoogle_set.all().delete()
+    return redirect("/agenda/google/")

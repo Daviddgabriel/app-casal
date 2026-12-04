@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block titulo %}Google Agenda · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Google Agenda{% endblock %}
+{% block sub %}<p class="sub">Compromissos na sua agenda "D&amp;D"</p>{% endblock %}
+{% block conteudo %}
+<div class="card">
+{% if not configurado %}<b>Google não configurado</b><p class="mut" style="margin:0">Faltam GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no .env (passo a passo no LEIAME).</p>
+{% elif not conta %}<b>Não conectado</b><a class="btn" href="/agenda/google/conectar/">Conectar ao Google</a>
+{% elif conta.erro %}<b>Precisa reconectar</b><p class="err" style="margin:0">{{ conta.erro }}</p><a class="btn" href="/agenda/google/conectar/">Reconectar</a>
+{% else %}<b>Conectado</b>{% endif %}
+{% if conta %}<form method="post" action="/agenda/google/desconectar/">{% csrf_token %}<button class="btn btn2">Desconectar</button></form>{% endif %}
+</div>
+<p class="mut" style="margin:0">Título, horário e local dos compromissos que você vai ficam também no seu Google Agenda.</p>
+<a class="btn btn2" href="/agenda/">Voltar à agenda</a>
+{% endblock %}

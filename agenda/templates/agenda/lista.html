@@ -14,5 +14,5 @@
 <a class="sp" href="/agenda/{{ c.pk }}/editar/" style="text-decoration:none;color:inherit"><b>{{ c.titulo }}</b>{% if c.local %}<br><span class="mut">{{ c.local }}</span>{% endif %}</a>
 <span class="row" style="gap:2px">{% for u in c.vao %}{% avatar u 18 %}{% endfor %}</span>
 {% if c.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif c.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}</div>{% endfor %}</div>{% endif %}{% endfor %}
-<p class="mut" style="margin:0">Compromisso só seu aparece só para você. Os do casal aparecem para os dois, com quem vai.</p>
+<p class="mut" style="margin:0"><a href="/agenda/google/">Google Agenda</a> · Compromisso só seu aparece só para você. Os do casal aparecem para os dois, com quem vai.</p>
 {% endblock %}

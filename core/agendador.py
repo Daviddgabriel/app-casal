@@ -3,6 +3,7 @@ import logging
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from agenda.google import sincronizar_pendentes
 from agenda.models import Compromisso
 from agenda.regras import destinatarios, inicio
 from contas_pagar.models import ContaPagar
@@ -49,3 +50,7 @@ def rodar_uma_vez(agora):
         sincronizar_vencidas(agora)
     except Exception:
         log.exception("Falha ao sincronizar a Pluggy")
+    try:
+        sincronizar_pendentes()
+    except Exception:
+        log.exception("Falha ao enviar compromissos ao Google")
