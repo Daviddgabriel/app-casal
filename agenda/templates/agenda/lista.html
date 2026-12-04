@@ -1,0 +1,18 @@
+{% extends "core/base.html" %}
+{% load perfil %}
+{% block titulo %}Agenda · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Agenda{% endblock %}
+{% block sub %}<p class="sub">{{ mes }}</p>{% endblock %}
+{% block acao_topo %}<a class="btn" href="/agenda/novo/" style="min-height:40px;padding:0 12px">+ Compromisso</a>{% endblock %}
+{% block conteudo %}
+{% include "core/_abas.html" %}
+<div class="row"><a class="btn btn2" href="?semana={{ anterior|date:'Y-m-d' }}&aba={{ ativa }}" aria-label="Semana anterior" style="min-height:36px;padding:0 14px">‹</a><span class="sp"></span><a class="btn btn2" href="?semana={{ proxima|date:'Y-m-d' }}&aba={{ ativa }}" aria-label="Próxima semana" style="min-height:36px;padding:0 14px">›</a></div>
+<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">{% for dia in dias %}
+<div style="{% if dia.hoje %}background:var(--inv);color:var(--inv-fg){% else %}background:var(--card){% endif %};border-radius:12px;padding:8px 0;text-align:center;border:1px solid var(--bd)"><div style="font-size:11px;font-weight:700">{{ dia.sigla }}</div><div class="amt" style="font-size:17px">{{ dia.d.day }}</div></div>{% endfor %}</div>
+{% for dia in dias %}{% if dia.itens %}<div class="card"><p class="ct">{{ dia.longo }}, {{ dia.d|date:"d/m/Y" }}</p>
+{% for c in dia.itens %}<div class="li"><span class="amt" style="width:46px">{% if c.hora %}{{ c.hora|time:"H:i" }}{% else %}dia todo{% endif %}</span>
+<a class="sp" href="/agenda/{{ c.pk }}/editar/" style="text-decoration:none;color:inherit"><b>{{ c.titulo }}</b>{% if c.local %}<br><span class="mut">{{ c.local }}</span>{% endif %}</a>
+<span class="row" style="gap:2px">{% for u in c.vao %}{% avatar u 18 %}{% endfor %}</span>
+{% if c.visibilidade == "pessoal" %}<span class="tag p">Minha</span>{% elif c.visibilidade == "casal" %}<span class="tag c">Casal</span>{% else %}<span class="tag k">Casa</span>{% endif %}</div>{% endfor %}</div>{% endif %}{% endfor %}
+<p class="mut" style="margin:0">Compromisso só seu aparece só para você. Os do casal aparecem para os dois, com quem vai.</p>
+{% endblock %}

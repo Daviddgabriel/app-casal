@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 
 from contas_pagar.regras import vencendo
+from agenda.models import Compromisso
 from core.acesso import visiveis
 from core.fotos import preparar_foto
 from core.models import InscricaoPush, Preferencia
@@ -50,6 +51,7 @@ def inicio(request):
         "saudacao": f"{saudacao}, {request.user.first_name}",
         "hoje": data_longa(hoje),
         "lembretes": lembretes,
+        "compromissos": visiveis(Compromisso.objects.filter(data=hoje), request.user).order_by("hora"),
         "contas": vencendo(request.user, hoje),
         "mes": data_longa(hoje).split(" de ")[1].capitalize(),
         "minhas": _cartao(request.user, "minhas", hoje.year, hoje.month),

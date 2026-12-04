@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if c %}Editar compromisso{% else %}Novo compromisso{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if c %}Editar compromisso{% else %}Novo compromisso{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/agenda/">Cancelar</a></div></form>
+{% if c and c.dono_id == request.user.pk %}
+<form method="post" action="/agenda/{{ c.pk }}/apagar/" onsubmit="return confirm('Apagar este compromisso?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}

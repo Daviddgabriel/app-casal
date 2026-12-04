@@ -3,6 +3,8 @@ import logging
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from agenda.models import Compromisso
+from agenda.regras import destinatarios, inicio
 from contas_pagar.models import ContaPagar
 from contas_pagar.regras import vencendo
 from lembretes import push
@@ -30,6 +32,9 @@ def rodar_uma_vez(agora):
         # reserva antes de enviar: marca mesmo sem aparelho inscrito e impede reenvio/corrida
         if Lembrete.objects.filter(pk=l.pk, notificado_em=None).update(notificado_em=agora):
             _enviar(_destinatarios(l), "Você tem um lembrete")
+    for c in Compromisso.objects.filter(aviso_em__lte=agora, avisado_em=None).select_related("dono"):
+        if Compromisso.objects.filter(pk=c.pk, avisado_em=None).update(avisado_em=agora) and inicio(c) >= agora:
+            _enviar(destinatarios(c), "Você tem um compromisso")
     hoje = timezone.localdate(agora)
     donos = get_user_model().objects.filter(is_active=True)
     avisadas = set()

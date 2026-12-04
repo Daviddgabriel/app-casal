@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "notas",
+    "agenda",
     "lembretes",
     "financas",
     "contas_pagar",
