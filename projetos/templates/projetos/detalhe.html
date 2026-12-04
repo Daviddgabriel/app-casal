@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ projeto.titulo }} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{{ projeto.titulo }}{% endblock %}
+{% block sub %}<p class="sub">{{ projeto.get_situacao_display }} · {{ progresso.0 }} de {{ progresso.1 }} etapas</p>{% endblock %}
+{% block acao_topo %}<a class="btn btn2" href="/projetos/{{ projeto.pk }}/editar/" style="min-height:40px;padding:0 12px">Editar</a>{% endblock %}
+{% block conteudo %}
+<div class="card" style="gap:8px"><div class="bar"><i style="width:{{ progresso.2 }}%;background:{% if projeto.visibilidade == 'pessoal' %}#2F6BD8{% else %}#B8334B{% endif %}"></i></div>
+{% if proximo %}<span class="mut">Próximo passo: <b>{{ proximo.texto }}</b></span>{% endif %}</div>
+<div class="card">
+{% for e in etapas %}<div class="li"><form method="post" action="/projetos/etapa/{{ e.pk }}/alternar/" class="sp">{% csrf_token %}<button class="btn btn2" style="min-height:36px;padding:0 12px" aria-label="{% if e.feita %}Desmarcar{% else %}Marcar{% endif %}">{% if e.feita %}&#10003;{% else %}&#9675;{% endif %}</button> <span{% if e.feita %} class="mut" style="text-decoration:line-through"{% endif %}>{{ e.texto }}</span></form>
+<form method="post" action="/projetos/etapa/{{ e.pk }}/apagar/">{% csrf_token %}<button class="btn btn2" style="min-height:36px;padding:0 12px" aria-label="Apagar etapa">&times;</button></form></div>
+{% empty %}<span class="mut">Nenhuma etapa ainda.</span>{% endfor %}
+</div>
+{% for m in messages %}<p class="err">{{ m }}</p>{% endfor %}
+<form method="post" action="/projetos/{{ projeto.pk }}/etapas/" class="row" style="gap:8px">{% csrf_token %}<input class="in sp" name="texto" maxlength="200" placeholder="Nova etapa" aria-label="Nova etapa" required><button class="btn" style="min-height:40px;padding:0 12px">Adicionar</button></form>
+<a class="mut" href="/projetos/{% if projeto.visibilidade != 'pessoal' %}?aba=casal{% endif %}">Voltar aos projetos</a>
+{% endblock %}

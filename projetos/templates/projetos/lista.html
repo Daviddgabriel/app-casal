@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block titulo %}Projetos · {{ NOME_APP }}{% endblock %}
+{% block h1 %}Projetos{% endblock %}
+{% block sub %}<p class="sub">Pessoais e do casal</p>{% endblock %}
+{% block acao_topo %}<a class="btn" href="/projetos/novo/" style="min-height:40px;padding:0 12px">+ Projeto</a>{% endblock %}
+{% block conteudo %}
+{% include "core/_abas.html" %}
+{% for p, feitas, total, pct, prox in projetos %}
+<a href="/projetos/{{ p.pk }}/" class="card" style="gap:8px;text-decoration:none;color:inherit"><div class="row"><b class="sp">{{ p.titulo }}</b>{% if p.visibilidade == "pessoal" %}<span class="tag p">Meu</span>{% else %}<span class="tag c">Casal</span>{% endif %}</div>
+<div class="row"><span class="tag k">{{ p.get_situacao_display }}</span><span class="mut sp">{{ feitas }} de {{ total }} etapas</span></div>
+<div class="bar"><i style="width:{{ pct }}%;background:{% if p.visibilidade == 'pessoal' %}#2F6BD8{% else %}#B8334B{% endif %}"></i></div>
+{% if prox %}<span class="mut">Próximo passo: <b>{{ prox.texto }}</b></span>{% endif %}</a>
+{% empty %}<div class="card"><span class="mut">Nenhum projeto ainda.</span></div>{% endfor %}
+{% endblock %}

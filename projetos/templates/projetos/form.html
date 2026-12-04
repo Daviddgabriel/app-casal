@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if projeto %}Editar projeto{% else %}Novo projeto{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if projeto %}Editar projeto{% else %}Novo projeto{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="{% if projeto %}/projetos/{{ projeto.pk }}/{% else %}/projetos/{% endif %}">Cancelar</a></div></form>
+{% if projeto and projeto.dono_id == request.user.pk %}
+<form method="post" action="/projetos/{{ projeto.pk }}/apagar/" onsubmit="return confirm('Apagar este projeto e suas etapas?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}
