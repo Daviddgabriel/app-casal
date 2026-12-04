@@ -101,3 +101,21 @@ class Calculo(TestCase):
         self.client.post(f"/investimentos/{i.pk}/editar/", {"nome": "Novo", "tipo": "reserva", "valor_atual": "999"})
         i.refresh_from_db()
         self.assertEqual((i.nome, i.valor_atual), ("Novo", Decimal("10")))
+
+    def test_valor_negativo_recusado_na_criacao_e_na_atualizacao(self):
+        self.client.force_login(self.a)
+        r = self.client.post("/investimentos/novo/", {"nome": "N", "tipo": "outro", "valor_atual": "-500"})
+        self.assertContains(r, "maior ou igual a 0")
+        self.assertFalse(Investimento.objects.exists())
+        i = self.inv(valor="10")
+        r = self.client.post(f"/investimentos/{i.pk}/atualizar/", {"valor": "-1"})
+        self.assertContains(r, "maior ou igual a 0")
+        i.refresh_from_db()
+        self.assertEqual(i.valor_atual, Decimal("10"))
+
+    def test_aporte_de_um_centavo_aceito(self):
+        i = self.inv()
+        self.client.force_login(self.a)
+        self.client.post(f"/investimentos/{i.pk}/movimento/", {"tipo": "aporte", "valor": "0.01", "data": "2026-12-03"})
+        i.refresh_from_db()
+        self.assertEqual(i.valor_atual, Decimal("0.01"))

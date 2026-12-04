@@ -1,4 +1,7 @@
+from decimal import Decimal
+
 from django import forms
+from django.core.validators import MinValueValidator
 
 from core.forms import VisibilidadeMixin
 from investimentos.models import Investimento
@@ -16,6 +19,8 @@ class InvestimentoForm(VisibilidadeMixin, forms.ModelForm):
 
     def __init__(self, *args, usuario, **kw):
         super().__init__(*args, **kw)
+        if "valor_atual" in self.fields:
+            self.fields["valor_atual"].validators.append(MinValueValidator(Decimal("0")))
         if self.instance.pk:  # depois de criado, o valor só muda por aporte, resgate ou "Atualizar valor"
             del self.fields["valor_atual"]
         if self.instance.pk and self.instance.dono_id != usuario.pk:
@@ -25,9 +30,9 @@ class InvestimentoForm(VisibilidadeMixin, forms.ModelForm):
 
 
 class ValorForm(forms.Form):
-    valor = forms.DecimalField(max_digits=12, decimal_places=2, min_value=0, label="Valor (R$)", widget=_din(min="0"))
+    valor = forms.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0"), label="Valor (R$)", widget=_din(min="0"))
 
 
 class MovimentoForm(forms.Form):
-    valor = forms.DecimalField(max_digits=12, decimal_places=2, min_value=0.01, label="Valor (R$)", widget=_din(min="0.01"))
+    valor = forms.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("0.01"), label="Valor (R$)", widget=_din(min="0.01"))
     data = forms.DateField(label="Data", widget=forms.DateInput(attrs={"class": "in", "type": "date"}, format="%Y-%m-%d"))
