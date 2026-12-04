@@ -19,6 +19,7 @@ urlpatterns = [
     path("push/remover/", push_remover),
     path("notas/", include("notas.urls")),
     path("agenda/", include("agenda.urls")),
+    path("investimentos/", include("investimentos.urls")),
     path("lembretes/", include("lembretes.urls")),
     path("financas/conexoes/", include("pluggy.urls")),
     path("financas/", include("financas.urls")),

@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% load formato %}
+{% block titulo %}{{ inv.nome }} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if tipo == "resgate" %}Resgate{% elif tipo == "valor" %}Atualizar valor{% else %}Aporte{% endif %}{% endblock %}
+{% block sub %}<p class="sub">{{ inv.nome }} · hoje {{ inv.valor_atual|brl }}</p>{% endblock %}
+{% block conteudo %}
+<form method="post" action="/investimentos/{{ inv.pk }}/{% if tipo == 'valor' %}atualizar{% else %}movimento{% endif %}/" class="card">{% csrf_token %}
+{% if tipo != "valor" %}<input type="hidden" name="tipo" value="{{ tipo }}">{% endif %}
+{{ form.as_p }}
+{% if tipo == "valor" %}<p class="mut" style="margin:0">Só corrige o valor. Não conta como aporte.</p>{% endif %}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/investimentos/">Cancelar</a></div></form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% if inv %}Editar investimento{% else %}Novo investimento{% endif %} · {{ NOME_APP }}{% endblock %}
+{% block h1 %}{% if inv %}Editar investimento{% else %}Novo investimento{% endif %}{% endblock %}
+{% block conteudo %}
+<form method="post" class="card">{% csrf_token %}
+{{ form.as_p }}
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/investimentos/">Cancelar</a></div></form>
+{% if inv and inv.dono_id == request.user.pk %}
+<form method="post" action="/investimentos/{{ inv.pk }}/apagar/" onsubmit="return confirm('Apagar este investimento e o histórico dele?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+{% endblock %}
