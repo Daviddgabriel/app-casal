@@ -52,6 +52,8 @@ class LayoutTest(TestCase):
         j = self.client.get("/manifest.json").json()
         self.assertEqual(j["display"], "standalone")
         self.assertEqual(j["theme_color"], "#1C1B22")
+        for i in j["icons"]:  # o ícone existe de verdade e é servido sem login
+            self.assertEqual(self.client.get(i["src"]).status_code, 200, i["src"])
 
     def test_sw_publico(self):
         self.client.logout()

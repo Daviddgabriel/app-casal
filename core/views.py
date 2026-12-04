@@ -117,7 +117,12 @@ def manifest(request):
         "start_url": "/",
         "background_color": "#F7F6F3",
         "theme_color": "#1C1B22",
-    })  # ponytail: sem ícones PNG ainda; o Chrome instala, mas sem ícone próprio
+        "icons": [
+            {"src": "/static/core/icones/icone-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/static/core/icones/icone-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "/static/core/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    })
 
 
 def sw(request):

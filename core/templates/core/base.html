@@ -7,12 +7,13 @@
 {% if tema == "escuro" %}<meta name="theme-color" content="#121116">{% elif tema == "claro" %}<meta name="theme-color" content="#F7F6F3">{% else %}<meta name="theme-color" content="#F7F6F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121116" media="(prefers-color-scheme: dark)">{% endif %}
 <link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="{% static 'core/icones/apple-touch-icon.png' %}">
 <link rel="stylesheet" href="{% static 'core/app.css' %}">
 </head>
 <body>
 <div class="s">
 {% block topo %}<div class="top"><div><h1 class="h1">{% block h1 %}{% endblock %}</h1>{% block sub %}{% endblock %}</div>{% block acao_topo %}{% endblock %}</div>{% endblock %}
-<div class="body" style="gap:14px">{% block conteudo %}{% endblock %}</div>
+<div class="body" style="gap:14px">{% for m in messages %}<p class="err" role="alert">{{ m }}</p>{% endfor %}{% block conteudo %}{% endblock %}</div>
 {% include "core/_nav.html" %}
 </div>
 <script src="{% static 'core/push.js' %}" defer></script>
