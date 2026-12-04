@@ -9,7 +9,7 @@
 {% for i in ideias %}<div class="card" style="gap:6px"><div class="row"><a class="sp" href="/desejos/{{ i.pk }}/editar/" style="text-decoration:none;color:inherit"><b>{{ i.titulo }}</b></a>{% include "core/_votos.html" with v=i.v %}</div>
 {% if i.descricao or i.custo is not None %}<span class="mut">{{ i.descricao }}{% if i.descricao and i.custo is not None %} · {% endif %}{% if i.custo is not None %}{{ i.custo|brl }}{% endif %}</span>{% endif %}
 <div class="row"><span class="tag" style="background:var(--seg);color:var(--soft)">{{ i.v.texto }}</span><span class="sp"></span>
-{% if i.situacao != "feita" %}<form method="post" action="/desejos/{{ i.pk }}/quero/">{% csrf_token %}<button class="btn btn2" style="min-height:36px;padding:0 12px">{% if i.quero %}Não quero mais{% else %}Quero{% endif %}</button></form>{% endif %}
+{% if i.situacao != "feita" %}<form method="post" action="/desejos/{{ i.pk }}/quero/">{% csrf_token %}<input type="hidden" name="aba" value="{{ ativa }}"><button class="btn btn2" style="min-height:36px;padding:0 12px">{% if i.quero %}Não quero mais{% else %}Quero{% endif %}</button></form>{% endif %}
 {% if i.situacao == "ideia" and i.v.os_dois %}<form method="post" action="/desejos/{{ i.pk }}/situacao/">{% csrf_token %}<input type="hidden" name="para" value="decidida"><button class="btn" style="min-height:36px;padding:0 12px">Decidir</button></form>{% endif %}
 {% if i.situacao == "decidida" %}<form method="post" action="/desejos/{{ i.pk }}/situacao/">{% csrf_token %}<input type="hidden" name="para" value="feita"><button class="btn" style="min-height:36px;padding:0 12px">Feita</button></form>{% endif %}
 </div></div>

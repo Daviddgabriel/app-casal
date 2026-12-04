@@ -49,6 +49,14 @@ class IdeiaFluxo(PrivacidadeMixin, TestCase):
         self.client.post(f"/desejos/{i.pk}/quero/")
         self.assertEqual(set(i.querem.all()), {self.b})
 
+    def test_quero_nao_segue_referer_externo(self):
+        i = self.nova()
+        self.client.force_login(self.a)
+        r = self.client.post(f"/desejos/{i.pk}/quero/", HTTP_REFERER="http://evil.example/")
+        self.assertEqual(r["Location"], "/desejos/")
+        r = self.client.post(f"/desejos/{i.pk}/quero/", {"aba": "decididas"}, HTTP_REFERER="http://evil.example/")
+        self.assertEqual(r["Location"], "/desejos/?aba=decididas")
+
     def test_texto_dos_votos(self):
         i = self.nova()
         self.assertEqual(resumo(i)["texto"], "Ninguém marcou ainda")

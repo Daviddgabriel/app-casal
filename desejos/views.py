@@ -54,7 +54,8 @@ def quero(request, pk):
         i.querem.remove(request.user)
     else:
         i.querem.add(request.user)
-    return redirect(request.META.get("HTTP_REFERER") or "/desejos/")
+    aba = request.POST.get("aba")
+    return redirect(f"/desejos/?aba={aba}" if aba in SITUACAO else "/desejos/")
 
 
 @require_POST

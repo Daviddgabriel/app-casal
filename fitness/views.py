@@ -27,10 +27,17 @@ def _semana(request):
         return semana(hoje)
 
 
+def _aba(request):
+    aba = request.POST.get("aba") or request.GET.get("aba")
+    return aba if aba in dict(ABAS) else "minha"
+
+
+def _volta(request, semana):
+    return redirect(f"/fitness/?semana={semana.isoformat()}&aba={_aba(request)}")
+
+
 def lista(request):
-    aba = request.GET.get("aba", "minha")
-    if aba not in dict(ABAS):
-        aba = "minha"
+    aba = _aba(request)
     seg, dom, anterior, proxima = _semana(request)
     qs = visiveis(Treino.objects.filter(data__range=(seg, dom)), request.user)
     if aba == "casal":
@@ -64,8 +71,8 @@ def _salvar(request, t=None):
         if t is None:
             obj.dono = request.user
         obj.save()
-        return redirect(f"/fitness/?semana={obj.data.isoformat()}")
-    return render(request, "fitness/form.html", {"nav": "tudo", "form": form, "t": t})
+        return _volta(request, obj.data)
+    return render(request, "fitness/form.html", {"nav": "tudo", "form": form, "t": t, "aba": _aba(request)})
 
 
 def novo(request):
@@ -78,8 +85,10 @@ def editar(request, pk):
 
 @require_POST
 def apagar(request, pk):
-    obter_do_dono(Treino.objects.all(), request.user, pk=pk).delete()
-    return redirect("/fitness/")
+    t = obter_do_dono(Treino.objects.all(), request.user, pk=pk)
+    data = t.data
+    t.delete()
+    return _volta(request, data)
 
 
 @require_POST
@@ -87,7 +96,7 @@ def feito(request, pk):
     t = obter_visivel(Treino.objects.all(), request.user, pk=pk)
     t.feito = not t.feito
     t.save()
-    return redirect(f"/fitness/?semana={t.data.isoformat()}")
+    return _volta(request, t.data)
 
 
 @require_POST
@@ -98,13 +107,13 @@ def repetir(request):
         nova = t.data + timedelta(days=7)
         if not meus.filter(data=nova, descricao=t.descricao).exists():
             Treino.objects.create(dono=request.user, data=nova, descricao=t.descricao, visibilidade=t.visibilidade, km=t.km)
-    return redirect(f"/fitness/?semana={seg.isoformat()}")
+    return _volta(request, seg)
 
 
 @require_POST
 def peso(request):
     f = PesagemForm(request.POST)
-    if not f.is_valid():
+    if not f.is_valid() or f.cleaned_data["data"] > timezone.localdate():
         return HttpResponseBadRequest("Peso inválido")
     f.instance.usuario = request.user
     f.save()

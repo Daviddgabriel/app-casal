@@ -2,9 +2,9 @@
 {% block titulo %}{% if t %}Editar treino{% else %}Novo treino{% endif %} · {{ NOME_APP }}{% endblock %}
 {% block h1 %}{% if t %}Editar treino{% else %}Novo treino{% endif %}{% endblock %}
 {% block conteudo %}
-<form method="post" class="card">{% csrf_token %}
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="aba" value="{{ aba }}">
 {{ form.as_p }}
-<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/fitness/">Cancelar</a></div></form>
+<div class="row"><button class="btn">Salvar</button><a class="btn btn2" href="/fitness/?aba={{ aba }}">Cancelar</a></div></form>
 {% if t and t.dono_id == request.user.pk %}
-<form method="post" action="/fitness/{{ t.pk }}/apagar/" onsubmit="return confirm('Apagar este treino?')">{% csrf_token %}<button class="btn btn2">Apagar</button></form>{% endif %}
+<form method="post" action="/fitness/{{ t.pk }}/apagar/" onsubmit="return confirm('Apagar este treino?')">{% csrf_token %}<input type="hidden" name="aba" value="{{ aba }}"><button class="btn btn2">Apagar</button></form>{% endif %}
 {% endblock %}

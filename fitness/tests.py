@@ -69,6 +69,25 @@ class TreinoPrivacidade(PrivacidadeMixin, TestCase):
         t.refresh_from_db()
         self.assertTrue(t.feito)
 
+    def test_feito_mantem_aba_e_ignora_aba_invalida(self):
+        t = self.treino(visibilidade="casal")
+        self.client.force_login(self.a)
+        r = self.client.post(f"/fitness/{t.pk}/feito/", {"aba": "casal"})
+        self.assertIn("aba=casal", r["Location"])
+        r = self.client.post(f"/fitness/{t.pk}/feito/", {"aba": "//evil"})
+        self.assertIn("aba=minha", r["Location"])
+        self.assertNotIn("evil", r["Location"])
+
+    def test_salvar_apagar_repetir_mantem_aba(self):
+        self.client.force_login(self.a)
+        r = self.client.post("/fitness/novo/", {"data": SEG.isoformat(), "descricao": "x", "aba": "casal"})
+        self.assertIn("aba=casal", r["Location"])
+        t = Treino.objects.get()
+        r = self.client.post(f"/fitness/repetir/?semana={SEG.isoformat()}", {"aba": "casal"})
+        self.assertIn("aba=casal", r["Location"])
+        r = self.client.post(f"/fitness/{t.pk}/apagar/", {"aba": "casal"})
+        self.assertIn("aba=casal", r["Location"])
+
     def test_km_negativo_recusado(self):
         self.client.force_login(self.a)
         r = self.client.post("/fitness/novo/", {"data": SEG.isoformat(), "descricao": "x", "km": "-1"})
@@ -120,4 +139,11 @@ class PesoTeste(PrivacidadeMixin, TestCase):
         self.client.force_login(self.a)
         for kg in ("0", "500"):
             self.client.post("/fitness/peso/", {"data": timezone.localdate().isoformat(), "kg": kg})
+        self.assertFalse(Pesagem.objects.exists())
+
+    def test_peso_com_data_futura_recusado(self):
+        self.client.force_login(self.a)
+        amanha = timezone.localdate() + timedelta(days=1)
+        r = self.client.post("/fitness/peso/", {"data": amanha.isoformat(), "kg": "70"})
+        self.assertEqual(r.status_code, 400)
         self.assertFalse(Pesagem.objects.exists())
